@@ -61,6 +61,7 @@ children,
 children: React.ReactNode;
 }>) {
 return (
+
 <html lang="en">
 <body className={`${inter.variable} font-sans antialiased min-h-screen flex flex-col bg-primary-cream text-primary-navy`}>
 {/_ Navigation Component will be injected here _/}
@@ -173,6 +174,7 @@ import { Input } from "@/components/ui/input";
 
 export default function Hero() {
 return (
+
 <section className="relative w-full pt-20 pb-32 md:pt-32 md:pb-48 overflow-hidden">
 
       {/* Background Elements (Subtle Grid or Gradient) */}
@@ -275,6 +277,7 @@ import Hero from "@/components/landing/hero";
 
 export default function Home() {
 return (
+
 <div className="flex flex-col min-h-screen bg-primary-cream">
 {/_ Design System Guideline:
 "Dont: overdecorate hero" -> We keep the layout clean, allowing typography to lead.
@@ -346,6 +349,7 @@ const Badge = ({ children }) => (
 
 const Hero = () => {
 return (
+
 <section className="relative w-full pt-20 pb-32 md:pt-32 md:pb-48 overflow-hidden px-6">
 
       {/* Background Ambience */}
@@ -480,6 +484,7 @@ return (
 
 export default function App() {
 return (
+
 <div className="min-h-screen bg-[#F0E8D5] font-sans text-[#212844] selection:bg-[#212844] selection:text-[#F0E8D5]">
 {/_ Font Injection via Style Tag for Preview Environment _/}
 <style>{`
@@ -521,3 +526,305 @@ return (
 
 );
 }
+
+---
+
+## DIKKAT BU LOADING ANIMASYONUNU TUM UYGULAMADA LOADING STATE ICIN KULLAN
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Filer Loading State | Dither Shader</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #212844; /* Brand Navy */
+            font-family: 'Inter', sans-serif;
+        }
+
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        #loading-text {
+            position: absolute;
+            bottom: 15%;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #F0E8D5; /* Brand Cream */
+            font-size: 12px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            opacity: 0; /* GSAP will handle this */
+            pointer-events: none;
+        }
+
+        /* Subtle grain overlay for texture */
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+            z-index: 2;
+        }
+    </style>
+
+</head>
+<body>
+
+    <div class="noise-overlay"></div>
+    <div id="canvas-container"></div>
+    <div id="loading-text">Processing Assets</div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "gsap": "https://unpkg.com/gsap@3.12.5/index.js"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import gsap from 'gsap';
+
+        // --- CONFIGURATION ---
+        const COLORS = {
+            background: new THREE.Color('#212844'),
+            foreground: new THREE.Color('#F0E8D5')
+        };
+
+        // --- SCENE SETUP ---
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = COLORS.background;
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.z = 3.5;
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // Optimization
+        container.appendChild(renderer.domElement);
+
+        // --- CUSTOM SHADERS (The "Top 0.1%" Magic) ---
+
+        // Vertex Shader: Handles the "Breathing" and shape distortion
+        const vertexShader = `
+            uniform float uTime;
+            varying vec2 vUv;
+            varying vec3 vNormal;
+            varying vec3 vPos;
+
+            // Simplex noise function for organic movement
+            vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+            vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+            vec4 permute(vec4 x) { return mod289(((x*34.0)+1.0)*x); }
+            vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
+
+            float snoise(vec3 v) {
+                const vec2  C = vec2(1.0/6.0, 1.0/3.0) ;
+                const vec4  D = vec4(0.0, 0.5, 1.0, 2.0);
+                vec3 i  = floor(v + dot(v, C.yyy) );
+                vec3 x0 = v - i + dot(i, C.xxx) ;
+                vec3 g = step(x0.yzx, x0.xyz);
+                vec3 l = 1.0 - g;
+                vec3 i1 = min( g.xyz, l.zxy );
+                vec3 i2 = max( g.xyz, l.zxy );
+                vec3 x1 = x0 - i1 + C.xxx;
+                vec3 x2 = x0 - i2 + C.yyy;
+                vec3 x3 = x0 - D.yyy;
+                i = mod289(i);
+                vec4 p = permute( permute( permute(
+                        i.z + vec4(0.0, i1.z, i2.z, 1.0 ))
+                        + i.y + vec4(0.0, i1.y, i2.y, 1.0 ))
+                        + i.x + vec4(0.0, i1.x, i2.x, 1.0 ));
+                float n_ = 0.142857142857;
+                vec3  ns = n_ * D.wyz - D.xzx;
+                vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+                vec4 x_ = floor(j * ns.z);
+                vec4 y_ = floor(j - 7.0 * x_ );
+                vec4 x = x_ *ns.x + ns.yyyy;
+                vec4 y = y_ *ns.x + ns.yyyy;
+                vec4 h = 1.0 - abs(x) - abs(y);
+                vec4 b0 = vec4( x.xy, y.xy );
+                vec4 b1 = vec4( x.zw, y.zw );
+                vec4 s0 = floor(b0)*2.0 + 1.0;
+                vec4 s1 = floor(b1)*2.0 + 1.0;
+                vec4 sh = -step(h, vec4(0.0));
+                vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy ;
+                vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww ;
+                vec3 p0 = vec3(a0.xy,h.x);
+                vec3 p1 = vec3(a0.zw,h.y);
+                vec3 p2 = vec3(a1.xy,h.z);
+                vec3 p3 = vec3(a1.zw,h.w);
+                vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2, p2), dot(p3,p3)));
+                p0 *= norm.x;
+                p1 *= norm.y;
+                p2 *= norm.z;
+                p3 *= norm.w;
+                vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
+                m = m * m;
+                return 42.0 * dot( m*m, vec4( dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3) ) );
+            }
+
+            void main() {
+                vUv = uv;
+                vNormal = normal;
+
+                // Distort the mesh to make it look "liquid" or "processing"
+                float noiseVal = snoise(position * 1.5 + uTime * 0.5);
+                vec3 newPos = position + normal * noiseVal * 0.2;
+
+                vPos = newPos;
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(newPos, 1.0);
+            }
+        `;
+
+        // Fragment Shader: Handles the Dither / Dot effect
+        const fragmentShader = `
+            uniform float uTime;
+            uniform vec3 uColor;
+            uniform vec3 uBgColor;
+            uniform vec2 uResolution;
+
+            varying vec3 vNormal;
+            varying vec3 vPos;
+
+            // Standard 4x4 Bayer Matrix for Ordered Dithering
+            float bayerDither(vec2 position) {
+                int x = int(mod(position.x, 4.0));
+                int y = int(mod(position.y, 4.0));
+                int index = x + y * 4;
+                float limit = 0.0;
+
+                if (index == 0) limit = 0.0625;
+                if (index == 1) limit = 0.5625;
+                if (index == 2) limit = 0.1875;
+                if (index == 3) limit = 0.6875;
+                if (index == 4) limit = 0.8125;
+                if (index == 5) limit = 0.3125;
+                if (index == 6) limit = 0.9375;
+                if (index == 7) limit = 0.4375;
+                if (index == 8) limit = 0.25;
+                if (index == 9) limit = 0.75;
+                if (index == 10) limit = 0.125;
+                if (index == 11) limit = 0.625;
+                if (index == 12) limit = 1.0;
+                if (index == 13) limit = 0.5;
+                if (index == 14) limit = 0.875;
+                if (index == 15) limit = 0.375;
+
+                return limit;
+            }
+
+            void main() {
+                // Basic directional lighting
+                vec3 lightDir = normalize(vec3(1.0, 1.0, 2.0));
+                float diff = max(dot(vNormal, lightDir), 0.0);
+
+                // Add some ambient light
+                float intensity = diff + 0.2;
+
+                // Calculate Dither
+                // gl_FragCoord gives us screen pixel coordinates
+                float ditherLimit = bayerDither(gl_FragCoord.xy);
+
+                // The "Dot" effect: If intensity > dither threshold, show color, else show background
+                vec3 finalColor = intensity > ditherLimit ? uColor : uBgColor;
+
+                // Optional: Rim light for extra definition
+                float viewFactor = 1.0 - max(dot(normalize(vNormal), vec3(0,0,1)), 0.0);
+                if(viewFactor > 0.6 && intensity < ditherLimit) {
+                   // finalColor = mix(uBgColor, uColor, 0.2); // Subtle rim
+                }
+
+                gl_FragColor = vec4(finalColor, 1.0);
+            }
+        `;
+
+        // --- OBJECT CREATION ---
+        // Using Icosahedron for good geometric distribution
+        const geometry = new THREE.IcosahedronGeometry(1, 60);
+
+        const material = new THREE.ShaderMaterial({
+            vertexShader: vertexShader,
+            fragmentShader: fragmentShader,
+            uniforms: {
+                uTime: { value: 0 },
+                uColor: { value: COLORS.foreground },
+                uBgColor: { value: COLORS.background },
+                uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }
+            },
+            side: THREE.DoubleSide
+        });
+
+        const sphere = new THREE.Mesh(geometry, material);
+        scene.add(sphere);
+
+        // --- ANIMATION LOOP ---
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const elapsedTime = clock.getElapsedTime();
+            material.uniforms.uTime.value = elapsedTime;
+
+            // Slow rotation
+            sphere.rotation.y = elapsedTime * 0.2;
+            sphere.rotation.z = elapsedTime * 0.1;
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // --- GSAP ANIMATIONS (Entrance) ---
+        // 1. Animate the text
+        gsap.to("#loading-text", {
+            opacity: 1,
+            duration: 1.5,
+            y: 0,
+            ease: "power3.out",
+            delay: 0.5,
+            repeat: -1,
+            yoyo: true
+        });
+
+        // 2. Animate the sphere scale (pop in)
+        sphere.scale.set(0, 0, 0);
+        gsap.to(sphere.scale, {
+            x: 1,
+            y: 1,
+            z: 1,
+            duration: 1.5,
+            ease: "elastic.out(1, 0.5)",
+            delay: 0.2
+        });
+
+        // --- RESIZE HANDLER ---
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            material.uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
+        });
+
+    </script>
+
+</body>
+</html>

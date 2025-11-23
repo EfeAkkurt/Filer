@@ -1,36 +1,408 @@
 "use client";
 
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, Search, Cpu } from 'lucide-react';
 import Image from 'next/image';
+import {
+  ArrowRight, Search, Cpu, Globe,
+  LayoutDashboard, FileText, Settings, Plus, Upload,
+  ChevronRight, File,
+  LogOut, User, Bell
+} from 'lucide-react';
 
 // --- CONFIGURATION & STYLES ---
 
-// Grid Background Component (Matematik Defteri Stili)
-const MathGridBackground = () => (
+const MathGridBackground = ({ opacity = 0.05 }: { opacity?: number }) => (
   <div 
     className="fixed inset-0 pointer-events-none z-[-1]"
     style={{
       backgroundColor: "#F0E8D5", // Cream
       backgroundImage: `
-        linear-gradient(to right, rgba(33, 40, 68, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(33, 40, 68, 0.05) 1px, transparent 1px)
+        linear-gradient(to right, rgba(33, 40, 68, ${opacity}) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(33, 40, 68, ${opacity}) 1px, transparent 1px)
       `,
       backgroundSize: '40px 40px'
     }}
   />
 );
 
-// --- MAIN PAGE COMPONENT ---
-export default function Home() {
+const ImageZone = ({ label, className, style }: { label: string, className?: string, style?: React.CSSProperties }) => (
+  <div 
+    className={`border-2 border-dashed border-yellow-500/50 bg-yellow-500/10 flex items-center justify-center text-xs font-mono text-yellow-700 font-bold uppercase tracking-widest ${className}`}
+    style={style}
+  >
+    {label} _IMG
+  </div>
+);
+
+// --- MOCK DATA ---
+
+const RECENT_REPORTS = [
+  { id: 1, company: "Acme Corp", date: "Today, 10:23 AM", type: "Meeting Dossier", status: "ready" },
+  { id: 2, company: "Globex Inc", date: "Yesterday, 4:50 PM", type: "Risk Analysis", status: "ready" },
+  { id: 3, company: "Soylent Corp", date: "Nov 21, 2024", type: "Financial Deep Dive", status: "processing" },
+  { id: 4, company: "Umbrella Corp", date: "Nov 20, 2024", type: "Meeting Dossier", status: "error" },
+  { id: 5, company: "Cyberdyne Systems", date: "Nov 19, 2024", type: "Lead Qualification", status: "ready" },
+];
+
+const RECENT_DOCS = [
+  { id: 1, name: "annual_report_2023.pdf", size: "4.2 MB", status: "synced" },
+  { id: 2, name: "q3_earnings_transcript.docx", size: "1.8 MB", status: "processing" },
+  { id: 3, name: "competitor_analysis_v2.pdf", size: "12.5 MB", status: "synced" },
+];
+
+// --- DASHBOARD COMPONENTS ---
+
+const StatusBadge = ({ status }: { status: string }) => {
+  const styles: Record<string, string> = {
+    ready: "bg-green-100 text-green-700 border-green-200",
+    processing: "bg-yellow-100 text-yellow-700 border-yellow-200",
+    error: "bg-red-100 text-red-700 border-red-200",
+    synced: "bg-blue-100 text-blue-700 border-blue-200",
+  };
+
+  const labels: Record<string, string> = {
+    ready: "Ready",
+    processing: "Processing",
+    error: "Failed",
+    synced: "Synced",
+  };
+
   return (
-    <div className="min-h-screen font-sans text-[#212844] selection:bg-[#212844] selection:text-[#F0E8D5] overflow-x-hidden relative">
+    <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase border ${styles[status]}`}>
+      {labels[status]}
+    </span>
+  );
+};
 
-      {/* 1. Global Background */}
-      <MathGridBackground />
+const DashboardSidebar = ({ currentView, setView }: { currentView: string, setView: (view: string) => void }) => {
+  const menu = [
+    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+    { id: 'reports', label: 'Reports', icon: FileText },
+    { id: 'settings', label: 'Settings', icon: Settings },
+  ];
 
-      {/* Font Styles Injection */}
+  return (
+    <div className="w-64 border-r border-[#212844]/10 h-full bg-[#F0E8D5] flex flex-col p-6 fixed left-0 top-0 bottom-0 z-50">
+      <div className="font-extrabold text-xl tracking-tighter flex items-center gap-2 mb-12">
+        <div className="w-4 h-4 bg-[#212844]" />
+        filer.
+      </div>
+
+      <nav className="space-y-2">
+        {menu.map((item) => (
+          <button
+            key={item.id}
+            onClick={() => setView(item.id)}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+              currentView === item.id
+                ? 'bg-[#212844] text-[#F0E8D5] shadow-lg'
+                : 'text-[#212844]/60 hover:bg-[#212844]/5 hover:text-[#212844]'
+            }`}
+          >
+            <item.icon size={18} />
+            {item.label}
+          </button>
+        ))}
+      </nav>
+
+      <div className="mt-auto pt-6 border-t border-[#212844]/10">
+        <div className="flex items-center gap-3 px-4 py-2">
+          <div className="w-8 h-8 rounded-full bg-[#212844] text-[#F0E8D5] flex items-center justify-center font-bold text-xs">MK</div>
+          <div className="text-xs">
+            <div className="font-bold text-[#212844]">Mert K.</div>
+            <div className="text-[#212844]/50">Pro Plan</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const OverviewView = () => (
+  <div className="space-y-8 animate-in fade-in duration-500">
+    {/* Quick Actions */}
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <button className="h-32 rounded-2xl bg-white border-2 border-[#212844]/5 hover:border-[#212844] transition-all p-6 flex items-start justify-between group shadow-sm hover:shadow-md">
+        <div className="text-left">
+          <div className="w-10 h-10 rounded-full bg-[#212844]/5 flex items-center justify-center mb-4 text-[#212844] group-hover:bg-[#212844] group-hover:text-white transition-colors">
+            <Plus size={20} />
+          </div>
+          <h3 className="font-bold text-[#212844]">New Analysis</h3>
+          <p className="text-xs text-[#212844]/60 mt-1">Start a new agent scan</p>
+        </div>
+        <ArrowRight className="text-[#212844]/20 group-hover:text-[#212844] transition-colors" />
+      </button>
+      
+      <button className="h-32 rounded-2xl bg-white border-2 border-[#212844]/5 hover:border-[#212844] transition-all p-6 flex items-start justify-between group shadow-sm hover:shadow-md">
+        <div className="text-left">
+          <div className="w-10 h-10 rounded-full bg-[#212844]/5 flex items-center justify-center mb-4 text-[#212844] group-hover:bg-[#212844] group-hover:text-white transition-colors">
+            <Upload size={20} />
+          </div>
+          <h3 className="font-bold text-[#212844]">Upload Documents</h3>
+          <p className="text-xs text-[#212844]/60 mt-1">PDF, Word or Excel</p>
+        </div>
+        <ArrowRight className="text-[#212844]/20 group-hover:text-[#212844] transition-colors" />
+      </button>
+    </div>
+
+    {/* Recent Reports */}
+    <div className="bg-white rounded-3xl border border-[#212844]/10 overflow-hidden shadow-sm">
+      <div className="px-6 py-4 border-b border-[#212844]/5 flex justify-between items-center bg-[#212844]/[0.02]">
+        <h3 className="font-bold text-[#212844]">Recent Reports</h3>
+        <button className="text-xs font-mono text-[#212844]/60 hover:text-[#212844]">VIEW ALL</button>
+      </div>
+      <div>
+        {RECENT_REPORTS.map((report) => (
+          <div key={report.id} className="px-6 py-4 border-b border-[#212844]/5 hover:bg-[#F0E8D5]/20 transition-colors flex items-center justify-between last:border-0">
+            <div className="flex items-center gap-4">
+              <div className="w-10 h-10 rounded-lg bg-[#212844] text-[#F0E8D5] flex items-center justify-center font-bold text-sm">
+                {report.company.substring(0, 2).toUpperCase()}
+              </div>
+              <div>
+                <h4 className="font-bold text-sm text-[#212844]">{report.company}</h4>
+                <div className="text-xs text-[#212844]/50 flex items-center gap-2">
+                  <span>{report.type}</span>
+                  <span className="w-1 h-1 rounded-full bg-[#212844]/20" />
+                  <span>{report.date}</span>
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-4">
+              <StatusBadge status={report.status} />
+              <ChevronRight size={16} className="text-[#212844]/20" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    {/* Recent Docs (Mini) */}
+    <div className="bg-white rounded-3xl border border-[#212844]/10 overflow-hidden shadow-sm">
+      <div className="px-6 py-4 border-b border-[#212844]/5 bg-[#212844]/[0.02]">
+        <h3 className="font-bold text-[#212844]">Knowledge Base Imports</h3>
+      </div>
+      <div className="p-2">
+        {RECENT_DOCS.map((doc) => (
+          <div key={doc.id} className="px-4 py-3 rounded-xl hover:bg-[#F0E8D5]/30 flex items-center justify-between group cursor-pointer transition-colors">
+            <div className="flex items-center gap-3">
+              <File size={16} className="text-[#212844]/40" />
+              <span className="text-sm font-medium text-[#212844]">{doc.name}</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-mono text-[#212844]/40">{doc.size}</span>
+              <StatusBadge status={doc.status} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+const ReportsView = () => (
+  <div className="space-y-6 animate-in fade-in duration-500">
+    <div className="flex items-center justify-between">
+      <div className="relative max-w-md w-full">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#212844]/40" size={18} />
+        <input className="w-full h-10 pl-10 pr-4 rounded-xl border border-[#212844]/10 bg-white text-sm focus:outline-none focus:border-[#212844]" placeholder="Search reports..." />
+      </div>
+      <button className="h-10 px-4 bg-[#212844] text-[#F0E8D5] rounded-xl text-sm font-medium hover:bg-[#212844]/90">
+        Filter
+      </button>
+    </div>
+
+    {/* Same List Logic but Expanded */}
+    <div className="bg-white rounded-3xl border border-[#212844]/10 overflow-hidden shadow-sm min-h-[500px]">
+      {RECENT_REPORTS.map((report) => (
+        <div key={report.id} className="px-6 py-5 border-b border-[#212844]/5 hover:bg-[#F0E8D5]/20 cursor-pointer transition-colors flex items-center justify-between group">
+          <div className="flex items-center gap-4">
+            <div className="w-10 h-10 rounded-lg bg-[#F0E8D5] text-[#212844] flex items-center justify-center font-bold text-sm group-hover:bg-[#212844] group-hover:text-[#F0E8D5] transition-colors">
+              <FileText size={18} />
+            </div>
+            <div>
+              <h4 className="font-bold text-sm text-[#212844]">{report.company}</h4>
+              <div className="text-xs text-[#212844]/50">{report.type}</div>
+            </div>
+          </div>
+          <div className="flex items-center gap-6">
+            <span className="text-xs text-[#212844]/40 font-mono">{report.date}</span>
+            <StatusBadge status={report.status} />
+            <button className="text-xs font-bold text-[#212844] hover:underline">VIEW</button>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+const SettingsView = () => (
+  <div className="space-y-8 max-w-2xl animate-in fade-in duration-500">
+    <div className="bg-white p-8 rounded-3xl border border-[#212844]/10 shadow-sm">
+      <h3 className="font-bold text-lg text-[#212844] mb-6 flex items-center gap-2">
+        <User size={20} /> Profile
+      </h3>
+      <div className="space-y-4">
+        <div>
+          <label className="block text-xs font-bold text-[#212844] uppercase mb-2">Email Address</label>
+          <input disabled readOnly value="mert@filer.ai" className="w-full h-10 px-3 rounded-lg border border-[#212844]/10 bg-[#F0E8D5]/10 text-sm text-[#212844]/60 cursor-not-allowed" />
+        </div>
+        <div>
+          <label className="block text-xs font-bold text-[#212844] uppercase mb-2">Company Name</label>
+          <input defaultValue="Acme Inc." className="w-full h-10 px-3 rounded-lg border border-[#212844]/20 bg-white text-sm text-[#212844]" />
+        </div>
+      </div>
+    </div>
+
+    <div className="bg-white p-8 rounded-3xl border border-[#212844]/10 shadow-sm">
+      <h3 className="font-bold text-lg text-[#212844] mb-6 flex items-center gap-2">
+        <Globe size={20} /> Integrations (Coming Soon)
+      </h3>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="p-4 rounded-xl border border-[#212844]/10 bg-gray-50 flex items-center justify-between opacity-60">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-md bg-[#4A154B] flex items-center justify-center text-white font-bold text-[10px]">S</div>
+            <span className="font-bold text-sm text-[#212844]">Slack</span>
+          </div>
+          <span className="text-[10px] px-2 py-1 bg-gray-200 rounded text-gray-500">SOON</span>
+        </div>
+        <div className="p-4 rounded-xl border border-[#212844]/10 bg-gray-50 flex items-center justify-between opacity-60">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-md bg-[#FF5C35] flex items-center justify-center text-white font-bold text-[10px]">H</div>
+            <span className="font-bold text-sm text-[#212844]">HubSpot</span>
+          </div>
+          <span className="text-[10px] px-2 py-1 bg-gray-200 rounded text-gray-500">SOON</span>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+// --- MAIN PAGE COMPONENT ---
+export default function App() {
+  const [currentView, setCurrentView] = useState('landing'); // 'landing' | 'overview' | 'reports' | 'settings'
+
+  // --- RENDER LANDING PAGE ---
+  if (currentView === 'landing') {
+    return (
+      <div className="min-h-screen font-sans text-[#212844] selection:bg-[#212844] selection:text-[#F0E8D5] overflow-x-hidden relative">
+        <MathGridBackground />
+        <style>{`
+          @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+          body { font-family: 'Inter', sans-serif; }
+          .font-tight { font-family: 'Inter Tight', sans-serif; }
+          .font-mono { font-family: 'JetBrains Mono', monospace; }
+        `}</style>
+
+        {/* Header */}
+        <header className="fixed top-0 w-full z-50 px-6 py-6">
+          <div className="container mx-auto max-w-[1230px] flex justify-between items-center">
+            <div className="font-extrabold text-xl tracking-tighter flex items-center gap-2">
+              <div className="w-4 h-4 bg-[#212844]" />
+              filer.
+            </div>
+            <div className="flex gap-4">
+              <button onClick={() => setCurrentView('overview')} className="text-xs font-bold text-[#212844] hover:underline">LOG IN</button>
+              <button onClick={() => setCurrentView('overview')} className="text-[10px] font-mono bg-[#212844] text-[#F0E8D5] px-4 py-2 rounded-lg hover:opacity-90 transition-opacity">
+                START FREE TRIAL
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main className="relative w-full" style={{ height: '3200px' }}>
+
+          {/* SECTION 1: HERO */}
+          <section className="relative z-20 pt-32 w-full flex flex-col items-center">
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#212844] text-[#F0E8D5] text-[10px] font-mono uppercase tracking-wider shadow-xl">
+              <Cpu size={12} /> Powered by IBM watsonx
+            </motion.div>
+
+            <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="text-6xl md:text-8xl font-extrabold tracking-tighter text-[#212844] mb-8 leading-[0.9] text-center font-tight">
+              INSTANT<br/>INTELLIGENCE
+            </motion.h1>
+
+            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 }} className="w-full max-w-xs relative z-30">
+              <button
+                onClick={() => setCurrentView('overview')}
+                className="w-full h-14 bg-[#212844] text-white rounded-2xl font-bold text-lg shadow-xl hover:scale-105 hover:shadow-2xl transition-all flex items-center justify-center gap-2"
+              >
+                QUICK START <ArrowRight size={20} />
+              </button>
+              <p className="text-center mt-4 text-xs font-mono text-[#212844]/60">No credit card required</p>
+            </motion.div>
+          </section>
+
+          {/* MIDDLE LAYER */}
+          <div className="absolute z-40 w-full max-w-[1230px] left-1/2 -translate-x-1/2 flex flex-col md:flex-row items-center md:items-start justify-between px-4 md:px-10 pointer-events-none" style={{ top: '650px' }}>
+            <div className="relative w-48 h-64 md:w-64 md:h-80 pointer-events-auto hover:-translate-y-2 transition-transform duration-500">
+              <div className="relative w-full h-full rounded-2xl overflow-hidden">
+                <Image src="/angel.png" alt="Angel" fill className="object-contain" />
+              </div>
+            </div>
+            <div className="flex flex-col gap-6 mt-8 md:mt-12 pointer-events-auto">
+              <div className="h-24 w-[300px] md:w-[400px] rounded-full bg-[#212844] border-2 border-[#212844] shadow-xl flex items-center justify-between px-8 text-[#F0E8D5]">
+                <div className="w-1/2 h-4 bg-[#F0E8D5]/20 rounded-full" />
+                <div className="w-8 h-8 rounded-full bg-[#F0E8D5]/20" />
+              </div>
+              <div className="h-24 w-[300px] md:w-[400px] rounded-full bg-[#212844] border-2 border-[#212844] shadow-xl flex items-center justify-between px-8 text-[#F0E8D5] ml-auto md:ml-12">
+                <div className="w-2/3 h-4 bg-[#F0E8D5]/20 rounded-full" />
+                <div className="w-8 h-8 rounded-full bg-[#F0E8D5]/20" />
+              </div>
+            </div>
+          </div>
+
+          {/* BIG CONTAINER */}
+          <div className="absolute bg-[#212844] overflow-hidden z-20" style={{ width: 'min(1230px, calc(100% - 48px))', height: '1608px', top: '1050px', left: '50%', transform: 'translateX(-50%)', borderRadius: '100px', boxShadow: '0 60px 120px -30px rgba(33, 40, 68, 0.4)' }}>
+            <div className="absolute inset-0 opacity-[0.05] pointer-events-none">
+              {[...Array(20)].map((_, i) => <div key={i} className="absolute w-full h-px bg-[#F0E8D5]" style={{ top: `${(i + 1) * 5}%` }} />)}
+              <div className="absolute left-1/2 -translate-x-1/2 h-full w-px bg-[#F0E8D5]" />
+            </div>
+            <div className="relative w-full h-full flex flex-col items-center pt-40 px-4 md:px-20">
+              <div className="relative w-56 h-56 mb-32 border border-[#F0E8D5]/20 rounded-full p-3">
+                <div className="relative w-full h-full rounded-full overflow-hidden opacity-60">
+                  <Image src="/center-think.png" alt="Processing" fill className="object-cover" />
+                </div>
+              </div>
+              <div className="relative w-48 h-48 mt-auto mb-64 border border-[#F0E8D5]/20 rounded-2xl p-2 rotate-3">
+                <div className="relative w-full h-full rounded-xl overflow-hidden opacity-60">
+                  <Image src="/yoda.png" alt="Result" fill className="object-contain" />
+                </div>
+              </div>
+              <div className="absolute bottom-12 text-[#F0E8D5]/20 font-mono text-xs">SYSTEM_ID: 884-291 // END OF STREAM</div>
+            </div>
+          </div>
+
+          {/* DECORATIVE */}
+          <div className="absolute top-[150px] left-[5%] md:left-[10%] w-32 md:w-48 h-24 md:h-32 z-10 animate-pulse"><ImageZone label="CLOUD_L" className="w-full h-full rounded-full" /></div>
+          <div className="absolute top-[220px] right-[5%] md:right-[10%] w-48 md:w-64 h-32 md:h-40 z-10 animate-pulse" style={{ animationDelay: '1.5s' }}><ImageZone label="CLOUD_R" className="w-full h-full rounded-full" /></div>
+          <div className="absolute top-[700px] left-[2%] md:left-[10%] w-20 md:w-28 h-28 md:h-36 z-30 -rotate-12 opacity-90 shadow-xl"><ImageZone label="PDF_ICON" className="w-full h-full rounded-lg bg-white" /></div>
+          <div className="absolute top-[750px] right-[2%] md:right-[15%] w-24 md:w-32 h-24 md:h-32 z-30 rotate-12 opacity-90 shadow-xl"><ImageZone label="WORD_ICON" className="w-full h-full rounded-lg bg-white" /></div>
+          <div className="absolute z-10 pointer-events-none" style={{ top: '500px', left: '50%', transform: 'translateX(-50%)', width: '1400px', maxWidth: '100vw', height: '2400px', opacity: 0.9 }}>
+            <div className="relative w-full h-full">
+              <Image src="/hero.png" alt="Road Path" fill className="object-contain" priority />
+            </div>
+          </div>
+          <div className="absolute bottom-0 w-full h-[500px] z-50 flex justify-center items-end">
+            <div className="w-full max-w-[1440px] h-[550px] relative">
+              <div className="relative w-full h-full">
+                <Image src="/footer.png" alt="City Footer" fill className="object-cover object-top" />
+              </div>
+              <div className="absolute top-20 right-[10%] md:right-[20%] bg-[#F0E8D5] px-8 py-6 rounded-3xl rounded-bl-none shadow-[8px_8px_0px_#212844] border-2 border-[#212844] max-w-[280px] md:max-w-xs">
+                <p className="font-bold text-[#212844] text-lg leading-tight">Still not ready in your thinks?</p>
+                <button onClick={() => setCurrentView('overview')} className="mt-2 text-xs font-mono text-[#212844]/60 hover:text-[#212844] hover:underline">Start free trial &rarr;</button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  // --- RENDER DASHBOARD ---
+  return (
+    <div className="min-h-screen font-sans text-[#212844] selection:bg-[#212844] selection:text-[#F0E8D5] bg-[#F0E8D5] flex">
+      <MathGridBackground opacity={0.1} />
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap');
         body { font-family: 'Inter', sans-serif; }
@@ -38,253 +410,41 @@ export default function Home() {
         .font-mono { font-family: 'JetBrains Mono', monospace; }
       `}</style>
 
-      {/* 2. Header */}
-      <header className="fixed top-0 w-full z-50 px-6 py-6">
-         <div className="container mx-auto max-w-[1230px] flex justify-between items-center">
-            <div className="font-extrabold text-xl tracking-tighter flex items-center gap-2">
-               <div className="w-4 h-4 bg-[#212844]" />
-               filer.
-            </div>
-            <div className="text-[10px] font-mono opacity-50 bg-[#F0E8D5] px-2 py-1 rounded">
-               V 1.0 / GRID_ACTIVE
-            </div>
-         </div>
-      </header>
+      {/* SIDEBAR */}
+      <DashboardSidebar currentView={currentView} setView={setCurrentView} />
 
-      {/* 3. Main Wrapper */}
-      {/* Sayfanın toplam yüksekliğini, içerik + container uzunluğuna göre ayarlıyoruz */}
-      <main className="relative w-full" style={{ height: '2800px' }}>
+      {/* MAIN CONTENT AREA */}
+      <div className="flex-1 ml-64 p-8 md:p-12 overflow-y-auto h-screen">
 
-        {/* --- SECTION 1: HERO CONTENT (Text & Input) --- */}
-        <section className="relative z-20 pt-32 w-full flex flex-col items-center">
-
-            {/* Badge */}
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="mb-6 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#212844] text-[#F0E8D5] text-[10px] font-mono uppercase tracking-wider shadow-xl"
-            >
-                <Cpu size={12} /> Powered by IBM watsonx
-            </motion.div>
-
-            {/* Headline */}
-            <motion.h1
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 }}
-                className="text-6xl md:text-8xl font-extrabold tracking-tighter text-[#212844] mb-8 leading-[0.9] text-center font-tight"
-            >
-                INSTANT<br/>INTELLIGENCE
-            </motion.h1>
-
-            {/* Input Field */}
-            <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.2 }}
-                className="w-full max-w-lg relative group z-30"
-            >
-                {/* Shadow Layer */}
-                <div className="absolute inset-0 bg-[#212844] rounded-2xl translate-y-2 translate-x-2 transition-transform group-hover:translate-y-3 group-hover:translate-x-3"></div>
-                {/* Input Layer */}
-                <div className="relative bg-white border-2 border-[#212844] rounded-2xl p-2 flex items-center shadow-xl">
-                    <Search className="ml-3 w-5 h-5 text-[#212844]" />
-                    <input
-                        type="text"
-                        placeholder="Enter company domain..."
-                        className="flex-1 h-12 px-4 outline-none text-lg font-medium bg-transparent placeholder:text-gray-400 text-[#212844]"
-                    />
-                    <button className="bg-[#212844] text-white h-12 px-6 rounded-xl font-bold hover:bg-[#212844]/90 transition-colors flex items-center gap-2">
-                        SCAN <ArrowRight size={16} />
-                    </button>
-                </div>
-            </motion.div>
-
-        </section>
-
-
-        {/* --- SECTION 2: THE LAYERS (Images & Container) --- */}
-        {/* Tüm görsel elementlerin pozisyonlandığı devasa alan */}
-
-        {/* A. HERO IMAGES (Absolute Positioned Elements) */}
-        {/* Bu görseller Container'ın arkasında veya üstünde, Z-Index'e dikkat */}
-
-        {/* 1. CLOUDS (En Üstte) */}
-        {/* Placeholder clouds - keeping div for now as no asset provided for clouds specifically, or user implied they are part of other assets? User didn't provide cloud assets. I will hide them or keep as subtle placeholders if needed. I'll comment them out to avoid broken images. */}
-        {/* 
-        <div className="absolute top-[100px] left-[10%] w-48 h-32 z-10 animate-pulse">
-            <div className="w-full h-full bg-white/50 rounded-full blur-xl" />
-        </div>
-        <div className="absolute top-[180px] right-[10%] w-64 h-40 z-10 animate-pulse" style={{ animationDelay: '1.5s' }}>
-            <div className="w-full h-full bg-white/50 rounded-full blur-xl" />
-        </div>
-        */}
-
-        {/* 2. CHARACTERS (Melek & Yoda) */}
-        {/* Melek Container'ın biraz üstünde solda */}
-        <div className="absolute top-[380px] left-[15%] w-48 h-64 z-40 hover:-translate-y-2 transition-transform">
-             <div className="relative w-full h-full">
-                <Image src="/angel.png" alt="Angel" fill className="object-contain" />
-             </div>
+        {/* Top Bar */}
+        <div className="flex justify-between items-center mb-10">
+          <div>
+            <h1 className="text-3xl font-extrabold tracking-tight text-[#212844]">
+              {currentView === 'overview' && 'Dashboard'}
+              {currentView === 'reports' && 'Analysis Reports'}
+              {currentView === 'settings' && 'System Settings'}
+            </h1>
+            <p className="text-[#212844]/50 font-mono text-xs mt-1">
+              WORKSPACE_ID: 9482-A
+            </p>
+          </div>
+          <div className="flex items-center gap-4">
+            <button className="w-10 h-10 rounded-full bg-white border border-[#212844]/10 flex items-center justify-center text-[#212844] hover:bg-[#212844] hover:text-white transition-colors relative">
+              <Bell size={18} />
+              <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+            </button>
+            <button onClick={() => setCurrentView('landing')} className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#212844]/5 text-[#212844] text-xs font-bold hover:bg-[#212844] hover:text-white transition-colors">
+              <LogOut size={14} /> EXIT DEMO
+            </button>
+          </div>
         </div>
 
-        {/* Yoda aşağıda, container'ın içinde gibi duracak ama üstte */}
-        <div className="absolute top-[1200px] left-[18%] w-40 h-40 z-40 hover:rotate-2 transition-transform">
-             <div className="relative w-full h-full">
-                <Image src="/yoda.png" alt="Yoda" fill className="object-contain" />
-             </div>
-        </div>
+        {/* View Content */}
+        {currentView === 'overview' && <OverviewView />}
+        {currentView === 'reports' && <ReportsView />}
+        {currentView === 'settings' && <SettingsView />}
 
-        {/* 3. FILES (PDF / Word) - No assets provided, commenting out or using placeholders */}
-        {/* 
-        <div className="absolute top-[600px] left-[8%] w-24 h-32 z-20 -rotate-12 opacity-80 bg-white border border-gray-200 rounded-lg shadow-sm flex items-center justify-center">
-            <span className="text-[10px] font-bold text-red-500">PDF</span>
-        </div>
-        <div className="absolute top-[650px] right-[12%] w-28 h-28 z-20 rotate-12 opacity-80 bg-white border border-gray-200 rounded-lg shadow-sm flex items-center justify-center">
-            <span className="text-[10px] font-bold text-blue-500">DOC</span>
-        </div>
-        */}
-
-
-        {/* B. THE BIG CONTAINER (Rectangle 66) */}
-        <div
-            className="absolute bg-[#212844] overflow-hidden z-0"
-            style={{
-                width: '1230px',
-                height: '1608px',
-                top: '467px',
-                left: '50%',
-                transform: 'translateX(-50%)', // Tam ortalamak için
-                borderRadius: '100px',
-                boxShadow: '0 60px 120px -30px rgba(33, 40, 68, 0.4)'
-            }}
-        >
-            {/* Container İçindeki Izgaralar (Blueprint Havası) */}
-            <div className="absolute inset-0 opacity-[0.03] pointer-events-none">
-                {[...Array(20)].map((_, i) => (
-                    <div key={i} className="absolute w-full h-px bg-white" style={{ top: `${(i + 1) * 5}%` }} />
-                ))}
-                <div className="absolute left-1/2 -translate-x-1/2 h-full w-px bg-white" />
-            </div>
-
-            {/* Container İçeriği (İkonlar, Çizgiler, Metinler) */}
-            <div className="relative w-full h-full flex flex-col items-center pt-32 px-20">
-
-                {/* Top Section inside Navy Box */}
-                <div className="flex flex-col gap-8 w-full max-w-2xl mb-40">
-                    {/* Placeholder Slot 1 */}
-                    <div className="h-24 w-full rounded-full border border-[#F0E8D5]/10 bg-[#F0E8D5]/5 flex items-center justify-between px-8 backdrop-blur-sm">
-                        <div className="w-1/2 h-4 bg-[#F0E8D5]/10 rounded-full" />
-                        <div className="w-8 h-8 rounded-full bg-[#F0E8D5]/20" />
-                    </div>
-                    {/* Placeholder Slot 2 */}
-                    <div className="h-24 w-full rounded-full border border-[#F0E8D5]/10 bg-[#F0E8D5]/5 flex items-center justify-between px-8 backdrop-blur-sm">
-                        <div className="w-2/3 h-4 bg-[#F0E8D5]/10 rounded-full" />
-                        <div className="w-8 h-8 rounded-full bg-[#F0E8D5]/20" />
-                    </div>
-                </div>
-
-                {/* Center Image Placeholder (Melek/Process) -> center-think.png */}
-                <div className="relative w-48 h-48 mb-32 border border-[#F0E8D5]/20 rounded-full p-2">
-                     <div className="relative w-full h-full rounded-full overflow-hidden opacity-80">
-                        <Image src="/center-think.png" alt="Processing" fill className="object-cover" />
-                     </div>
-                     {/* Decorative Lines */}
-                     <div className="absolute top-1/2 -left-32 w-32 h-px bg-[#F0E8D5]/20"></div>
-                     <div className="absolute top-1/2 -right-32 w-32 h-px bg-[#F0E8D5]/20"></div>
-                </div>
-
-                {/* Bottom Image Placeholder (Yoda/Result) -> This was yoda in the spec, but yoda is also mapped to YODA_ZEN outside. 
-                    The user said: "container icerisindeki yoda: @[public/yoda.png]". 
-                    Wait, the spec has "YODA_ZEN" at top:1200px left:18% (outside container roughly?) and "RESULT_ICON" at bottom of container.
-                    Let's assume yoda.png goes to the YODA_ZEN spot. 
-                    The "RESULT_ICON" in the spec was:
-                    <div className="relative w-40 h-40 mt-auto mb-64 border border-[#F0E8D5]/20 rounded-2xl p-2 rotate-3">
-                         <ImageZone label="RESULT_ICON" ... />
-                    </div>
-                    The user mapped "container icerisindeki yoda" to yoda.png. 
-                    But there is also "YODA_ZEN" outside. 
-                    Let's put yoda.png in YODA_ZEN (the floating one). 
-                    What about RESULT_ICON? The user didn't specify a separate image for RESULT_ICON.
-                    Maybe "container icerisindeki yoda" refers to YODA_ZEN if it visually overlaps?
-                    Actually, looking at coordinates:
-                    Container top: 467px. Height: 1608px. Bottom: ~2075px.
-                    Yoda Zen top: 1200px. Left: 18%.
-                    Container left: 50% - 615px.
-                    Screen width ~1440px -> 50% = 720px. Left edge = 105px.
-                    18% of 1440px = 259px.
-                    So Yoda Zen is INSIDE the horizontal bounds of the container (105px to 1335px).
-                    So "YODA_ZEN" is likely the "container icerisindeki yoda".
-                    
-                    The "RESULT_ICON" at the bottom... I'll leave it empty or put yoda there too if it looks empty?
-                    Actually, let's re-read the user request:
-                    "container icerisindeki yoda: @[public/yoda.png]"
-                    "yoda: @[public/yoda.png]" (User listed it as just "container icerisindeki yoda")
-                    
-                    The spec has:
-                    1. ANGEL_HERO (top left) -> angel.png
-                    2. YODA_ZEN (top 1200px, left 18%) -> yoda.png
-                    3. CENTER_ICON (center of container) -> center-think.png
-                    
-                    I will use yoda.png for YODA_ZEN.
-                    I will leave RESULT_ICON as a placeholder or remove it if not specified.
-                    
-                    Wait, the spec says:
-                    "Yoda aşağıda, container'ın içinde gibi duracak ama üstte" (Yoda below, will look like inside container but on top).
-                    This confirms YODA_ZEN is the one.
-                */}
-                
-                {/* RESULT_ICON - I'll hide it or keep it subtle since no asset was provided for it specifically, unless center-think goes here? No, center-think is CENTER_ICON. */}
-                {/* <div className="relative w-40 h-40 mt-auto mb-64 border border-[#F0E8D5]/20 rounded-2xl p-2 rotate-3">
-                     <div className="w-full h-full bg-[#F0E8D5]/10 rounded-xl" />
-                </div> */}
-
-            </div>
-        </div>
-
-
-        {/* C. ROAD PATH (Yol Görseli) */}
-        {/* Yol, Container'ın altında ama en dipte olmalı. Top değerini container ile uyumlu ayarladım */}
-        <div
-            className="absolute z-10 pointer-events-none"
-            style={{
-                top: '400px', // Container'ın biraz üstünden başlasın
-                left: '50%',
-                transform: 'translateX(-50%)',
-                width: '1400px',
-                height: '1800px',
-                opacity: 0.9
-            }}
-        >
-            <div className="relative w-full h-full">
-                <Image src="/hero.png" alt="Road Path" fill className="object-contain" priority />
-            </div>
-        </div>
-
-
-        {/* D. FOOTER SECTION (En Altta) */}
-        {/* Footer container'ın bittiği yerde başlıyor */}
-        <div
-            className="absolute bottom-0 w-full h-[500px] z-50 flex justify-center items-end"
-        >
-             <div className="w-full max-w-[1440px] h-[400px] relative">
-                {/* Footer Şehir Görseli */}
-                <div className="relative w-full h-full">
-                    <Image src="/footer.png" alt="City Footer" fill className="object-cover object-top" />
-                </div>
-
-                {/* Konuşma Balonu (Design System) */}
-                <div className="absolute top-10 right-[20%] bg-[#F0E8D5] px-8 py-6 rounded-3xl rounded-bl-none shadow-[8px_8px_0px_#212844] border-2 border-[#212844] max-w-xs">
-                    <p className="font-bold text-[#212844] text-lg leading-tight">
-                        Still not ready in your thinks?
-                    </p>
-                    <div className="mt-2 text-xs font-mono text-[#212844]/60">Start free trial &rarr;</div>
-                </div>
-             </div>
-        </div>
-
-      </main>
-
+      </div>
     </div>
   );
 }

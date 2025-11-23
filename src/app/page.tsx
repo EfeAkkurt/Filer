@@ -352,8 +352,10 @@ className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-med
 );
 };
 
-const OverviewView = () => (
+const OverviewView = () => {
+  const [selectedReport, setSelectedReport] = useState<Report | null>(null);
 
+  return (
   <div className="space-y-8 animate-in fade-in duration-500">
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
        <button className="h-32 rounded-2xl bg-white border-2 border-[#212844]/5 hover:border-[#212844] transition-all p-6 flex items-start justify-between group shadow-sm hover:shadow-md">
@@ -384,7 +386,11 @@ const OverviewView = () => (
        </div>
        <div>
           {RECENT_REPORTS.map((report) => (
-             <div key={report.id} className="px-6 py-4 border-b border-[#212844]/5 hover:bg-[#F0E8D5]/20 transition-colors flex items-center justify-between last:border-0">
+             <div 
+                key={report.id} 
+                onClick={() => setSelectedReport(report)}
+                className="px-6 py-4 border-b border-[#212844]/5 hover:bg-[#F0E8D5]/20 transition-colors flex items-center justify-between last:border-0 cursor-pointer"
+             >
                 <div className="flex items-center gap-4">
                    <div className="w-10 h-10 rounded-lg bg-[#212844] text-[#F0E8D5] flex items-center justify-center font-bold text-sm">
                       {report.company.substring(0, 2).toUpperCase()}
@@ -425,8 +431,14 @@ const OverviewView = () => (
           ))}
        </div>
     </div>
+    
+    {/* Modal */}
+    {selectedReport && (
+        <ReportDetailModal report={selectedReport} onClose={() => setSelectedReport(null)} />
+    )}
   </div>
-);
+  );
+};
 
 const ReportsView = () => {
   const [selectedReport, setSelectedReport] = useState<Report | null>(null);
@@ -560,15 +572,32 @@ return (
 
           {/* HERO CONTENT */}
           <section className="relative z-20 pt-64 w-full flex flex-col items-center">
-              {/* Removed "Powered by IBM" and "INSTANT INTELLIGENCE" as requested */}
+              {/* Hero Title & Subtitle */}
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }} 
+                animate={{ opacity: 1, y: 0 }} 
+                transition={{ delay: 0.1 }}
+                className="text-center mb-12 px-6 max-w-4xl mt-8"
+              >
+                <h1 className="text-4xl md:text-[56px] font-extrabold text-[#212844] tracking-tighter font-tight mb-6 leading-none">
+                  INSTANT CORPORATE<br/>INTELLIGENCE
+                </h1>
+                <p className="text-sm md:text-base text-[#4A4A4A] max-w-3xl mx-auto leading-relaxed">
+                  Deploy autonomous AI agents to research, analyze, and report on any company in seconds. 
+                  From 10-K filings to live news—get the full picture instantly.
+                </p>
+              </motion.div>
               
               <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 }} className="w-full max-w-md relative z-30 flex justify-center">
-                  {/* Quick Start Button - ~15% larger than Start Free Trial (px-4 py-2 text-[10px]) -> px-5 py-2.5 text-xs */}
+                  {/* Quick Start Button with Background Image */}
                   <button 
                     onClick={() => setCurrentView('overview')}
-                    className="bg-[#212844] text-white px-6 py-3 rounded-xl font-bold text-sm hover:scale-105 transition-transform shadow-xl"
+                    className="relative overflow-hidden bg-[#212844] text-white px-6 py-3 rounded-xl font-bold text-sm hover:scale-105 transition-transform shadow-xl"
                   >
-                    Quick Start
+                    <div className="absolute inset-0 opacity-20">
+                      <Image src="/footer.png" alt="" fill className="object-cover" />
+                    </div>
+                    <span className="relative z-10">Quick Start</span>
                   </button>
               </motion.div>
           </section>
@@ -597,7 +626,10 @@ return (
                       </div>
                       {/* Progress Bar */}
                       <div className="absolute bottom-2 left-8 right-8 h-1 bg-[#F0E8D5]/10 rounded-full overflow-hidden">
-                          <div className="h-full bg-[#F0E8D5] rounded-full animate-[progress_2s_ease-in-out_infinite]" style={{ width: '0%' }} />
+                          <div className="h-full bg-[#F0E8D5] rounded-full" style={{ 
+                            animation: 'progress 2s ease-in-out infinite',
+                            width: '0%'
+                          }} />
                       </div>
                       <div className="w-10 h-10 rounded-full bg-[#F0E8D5]/20 flex items-center justify-center z-10">
                           <Zap size={20} className="text-[#F0E8D5]" />
@@ -616,9 +648,10 @@ return (
                               {[15, 25, 18, 32, 22, 28, 20, 35].map((height, i) => (
                                   <div 
                                       key={i} 
-                                      className="w-1 bg-[#F0E8D5] rounded-full animate-[dataflow_1.5s_ease-in-out_infinite]"
+                                      className="w-1 bg-[#F0E8D5] rounded-full"
                                       style={{ 
                                           height: `${height}px`,
+                                          animation: 'dataflow 1.5s ease-in-out infinite',
                                           animationDelay: `${i * 0.1}s`
                                       }}
                                   />
@@ -630,16 +663,6 @@ return (
                       </div>
                   </div>
               </div>
-              <style jsx global>{`
-                @keyframes progress {
-                  0%, 100% { width: 0%; }
-                  50% { width: 100%; }
-                }
-                @keyframes dataflow {
-                  0%, 100% { opacity: 0.3; transform: scaleY(0.5); }
-                  50% { opacity: 1; transform: scaleY(1); }
-                }
-              `}</style>
           </div>
 
           {/* BIG CONTAINER - INTELLIGENCE HUB */}

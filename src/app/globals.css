@@ -41,10 +41,28 @@ body {
   color: #f0e8d5;
 }
 
+
 /* Utility for Interactions */
 .hover-lift {
   transition: transform 150ms ease-out, box-shadow 150ms ease-out;
 }
 .hover-lift:hover {
   transform: translateY(-2px);
+}
+
+/* Angel Pills Animations */
+@keyframes progress {
+  0%, 100% { width: 0%; }
+  50% { width: 100%; }
+}
+
+@keyframes dataflow {
+  0%, 100% { 
+    opacity: 0.3; 
+    transform: scaleY(0.5); 
+  }
+  50% { 
+    opacity: 1; 
+    transform: scaleY(1); 
+  }
 }

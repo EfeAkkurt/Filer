@@ -285,16 +285,16 @@ export default function App() {
            </div>
         </header>
 
-        {/* Main Content */}
-        <main className="relative w-full mx-auto" style={{ height: '3200px', maxWidth: '1440px' }}>
+        {/* Main Content - Height increased to fit all sections without overlap */}
+        <main className="relative w-full mx-auto" style={{ height: '3800px', maxWidth: '1440px' }}>
           
           {/* HERO IMAGE - Specific Coordinates */}
           <div className="absolute z-0 pointer-events-none" style={{ top: '0px', left: '0px', width: '1440px', height: '1024px' }}>
              <Image src="/hero.png" alt="Hero Background" fill className="object-cover" priority />
           </div>
 
-          {/* HERO CONTENT */}
-          <section className="relative z-20 pt-32 w-full flex flex-col items-center">
+          {/* HERO CONTENT - Pushed down further */}
+          <section className="relative z-20 pt-64 w-full flex flex-col items-center">
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#212844] text-[#F0E8D5] text-[10px] font-mono uppercase tracking-wider shadow-xl">
                   <Cpu size={12} /> Powered by IBM watsonx
               </motion.div>
@@ -314,8 +314,8 @@ export default function App() {
               </motion.div>
           </section>
 
-          {/* MIDDLE LAYER (Angel + Pills) */}
-          <div className="absolute z-40 w-full max-w-[1230px] left-1/2 -translate-x-1/2 flex flex-col md:flex-row items-center md:items-start justify-between px-4 md:px-10 pointer-events-none" style={{ top: '650px' }}>
+          {/* MIDDLE LAYER (Angel + Pills) - Positioned between Hero Image and Big Container */}
+          <div className="absolute z-40 w-full max-w-[1230px] left-1/2 -translate-x-1/2 flex flex-col md:flex-row items-center md:items-start justify-between px-4 md:px-10 pointer-events-none" style={{ top: '1050px' }}>
               {/* ANGEL IMAGE - Specific Coordinates & Rotation */}
               <div 
                 className="absolute pointer-events-auto hover:-translate-y-2 transition-transform duration-500"
@@ -342,13 +342,13 @@ export default function App() {
               </div>
           </div>
 
-          {/* BIG CONTAINER */}
+          {/* BIG CONTAINER - Pushed down to accommodate Middle Layer */}
           <div 
             className="absolute bg-[#212844] overflow-hidden z-20" 
             style={{ 
               width: 'min(1230px, calc(100% - 48px))', 
               height: '1608px', 
-              top: '1050px', 
+              top: '1600px', 
               left: '50%', 
               transform: 'translateX(-50%)', 
               borderRadius: '100px', 
@@ -399,11 +399,11 @@ export default function App() {
             <FileText className="text-blue-500" size={32} />
           </div>
 
-          {/* FOOTER IMAGE - Specific Coordinates */}
+          {/* FOOTER IMAGE - Pushed to bottom, no overlap */}
           <div 
             className="absolute z-50 pointer-events-none" 
             style={{ 
-              top: '2187px', 
+              top: '3250px', 
               left: '0px', 
               width: '1440px', 
               height: '313px' 

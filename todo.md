@@ -1,31 +1,14 @@
-footer image bu sekilde kullanilicak:
-position: absolute;
-width: 1440px;
-height: 313px;
-left: 0px;
-top: 2187px;
+The two small containers on the right ("Navy Pills") are to the right of the Angel image. It's currently empty, and we need to fill it.
 
-## background: url(image.png);
+The top pill (Speed): A scrolling progress bar or counter that displays the message "Ready in 30 Seconds."
 
-hero image bu sekilde kullanilacak:
-position: absolute;
-width: 1440px;
-height: 1024px;
-left: 0px;
-top: 0px;
+The bottom pill (Scale): An active data flow visual that displays the message "Millions of Data Scanned."
+
+The design will be very simple, again in a Navy and Cream color scheme.
+
+Just replace the code below with the div structure in the MIDDLE LAYER section of App.tsx.
+
+Updating the Middle Layer Only
+Take this code and add it to the div in your existing App.tsx file. className="flex flex-col gap-6 mt-8 md:mt-12 pointer-events-auto ml-auto"
 --
-angel image bu sekilde kullanilacak:
-position: absolute;
-width: 388.54px;
-height: 520.08px;
-left: 32px;
-top: -95px;
-
-background: url(image.png);
-transform: rotate(30deg);
-
---
-
----
-
-hero image hero section'da yer almali suanda cok kotu duruyor lutfen yapiyi duzgun kur. container'da mevcut olan sagdan ve soldan bosluk footer'da ve hero section'da gecerli olmamali.
+buyuk container icerisindeki eski resimleri tekrar geriye getir!

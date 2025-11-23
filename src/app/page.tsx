@@ -1,18 +1,74 @@
 "use client";
 
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
-import { 
-  ArrowRight, Search, Cpu, Globe, 
-  LayoutDashboard, FileText, Settings, Plus, Upload, 
-  ChevronRight, File,
-  LogOut, User, Bell
+import { useRouter } from 'next/navigation';
+import {
+ArrowRight, Search, Globe,
+LayoutDashboard, FileText, Settings, Plus, Upload,
+ChevronRight, File,
+LogOut, User, Bell,
+Zap, Shield, MessageSquare, Layers, BarChart3, X
 } from 'lucide-react';
+
+// --- NEW COMPONENTS FROM TODO.MD ---
+
+const NAV_ITEMS = ["Overview", "Reports", "Settings"];
+
+function AnimatedNavbar({ activeTab, setActiveTab }: { activeTab: string, setActiveTab: (tab: string) => void }) {
+  const [hoveredTab, setHoveredTab] = useState<string | null>(null);
+
+  // Map string tabs to indices for the animation
+  const tabToIndex: Record<string, number> = {
+    'overview': 0,
+    'reports': 1,
+    'settings': 2
+  };
+  
+  const targetTab = hoveredTab || activeTab;
+  const activeIndex = tabToIndex[targetTab] ?? 0;
+
+  return (
+    <nav 
+      className="relative flex w-fit items-center rounded-full bg-[#212944] px-1 py-1 text-sm font-medium text-slate-100 shadow-lg"
+      onMouseLeave={() => setHoveredTab(null)}
+    >
+      {/* Sliding indicator */}
+      <span
+        className="pointer-events-none absolute inset-y-1 left-0 z-0 h-8 rounded-full bg-[rgb(45,45,241)] transition-all duration-300 ease-out will-change-transform"
+        style={{
+          width: `${100 / NAV_ITEMS.length}%`,
+          transform: `translateX(${activeIndex * 100}%)`,
+        }}
+      />
+
+      {NAV_ITEMS.map((item) => {
+        const id = item.toLowerCase();
+        return (
+          <button
+            key={item}
+            onClick={() => setActiveTab(id)}
+            onMouseEnter={() => setHoveredTab(id)}
+            className={`
+              relative z-10 flex h-8 flex-1 items-center justify-center
+              rounded-full px-4 transition-colors
+              ${targetTab === id ? "text-white" : "text-slate-300"}
+            `}
+          >
+            {item}
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+
 
 // --- CONFIGURATION & STYLES ---
 
-const MathGridBackground = ({ opacity = 0.05 }) => (
+const MathGridBackground = ({ opacity = 0.05 }: { opacity?: number }) => (
+
   <div 
     className="fixed inset-0 pointer-events-none z-[-1]"
     style={{
@@ -28,84 +84,276 @@ const MathGridBackground = ({ opacity = 0.05 }) => (
 
 // --- MOCK DATA ---
 const RECENT_REPORTS = [
-  { id: 1, company: "Acme Corp", date: "Today, 10:23 AM", type: "Meeting Dossier", status: "ready" },
-  { id: 2, company: "Globex Inc", date: "Yesterday, 4:50 PM", type: "Risk Analysis", status: "ready" },
-  { id: 3, company: "Soylent Corp", date: "Nov 21, 2024", type: "Financial Deep Dive", status: "processing" },
-  { id: 4, company: "Umbrella Corp", date: "Nov 20, 2024", type: "Meeting Dossier", status: "error" },
-  { id: 5, company: "Cyberdyne Systems", date: "Nov 19, 2024", type: "Lead Qualification", status: "ready" },
+{ id: 1, company: "Acme Corp", date: "Today, 10:23 AM", type: "Meeting Dossier", status: "ready" },
+{ id: 2, company: "Globex Inc", date: "Yesterday, 4:50 PM", type: "Risk Analysis", status: "ready" },
+{ id: 3, company: "Soylent Corp", date: "Nov 21, 2024", type: "Financial Deep Dive", status: "processing" },
+{ id: 4, company: "Umbrella Corp", date: "Nov 20, 2024", type: "Meeting Dossier", status: "error" },
+{ id: 5, company: "Cyberdyne Systems", date: "Nov 19, 2024", type: "Lead Qualification", status: "ready" },
 ];
 
 const RECENT_DOCS = [
-  { id: 1, name: "annual_report_2023.pdf", size: "4.2 MB", status: "synced" },
-  { id: 2, name: "q3_earnings_transcript.docx", size: "1.8 MB", status: "processing" },
-  { id: 3, name: "competitor_analysis_v2.pdf", size: "12.5 MB", status: "synced" },
+{ id: 1, name: "annual_report_2023.pdf", size: "4.2 MB", status: "synced" },
+{ id: 2, name: "q3_earnings_transcript.docx", size: "1.8 MB", status: "processing" },
+{ id: 3, name: "competitor_analysis_v2.pdf", size: "12.5 MB", status: "synced" },
 ];
+
+// --- AGENT CAPABILITIES DATA (NEW) ---
+const AGENT_MODULES = [
+{
+id: 1,
+title: "Web Surveillance",
+desc: "Scans live news, financial reports, and market signals instantly.",
+icon: Globe,
+color: "text-blue-400"
+},
+{
+id: 2,
+title: "Document Neural Core",
+desc: "Parses 10-K, Annual Reports & PDFs to extract hidden risks.",
+icon: Layers,
+color: "text-purple-400"
+},
+{
+id: 3,
+title: "Risk Radar",
+desc: "Identifies financial volatility and regulatory compliance gaps.",
+icon: BarChart3,
+color: "text-red-400"
+},
+{
+id: 4,
+title: "Executive Profiling",
+desc: "Maps strategic goals, recent hires, and decision-maker personas.",
+icon: User,
+color: "text-orange-400"
+},
+{
+id: 5,
+title: "Sales Cheat Sheet",
+desc: "Generates perfect talking points and objection handlers.",
+icon: MessageSquare,
+color: "text-green-400"
+},
+{
+id: 6,
+title: "IBM Governance",
+desc: "Output validation powered by watsonx.governance logic.",
+icon: Shield,
+color: "text-cyan-400"
+}
+];
+
+interface Report {
+  id: number;
+  company: string;
+  date: string;
+  type: string;
+  status: string;
+}
+
+// --- REPORT DETAIL MODAL ---
+const ReportDetailModal = ({ report, onClose }: { report: Report, onClose: () => void }) => {
+  if (!report) return null;
+
+  return (
+    <AnimatePresence>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 z-[100] flex items-center justify-center bg-[#212844]/60 backdrop-blur-sm p-4"
+        onClick={onClose}
+      >
+        <motion.div
+          initial={{ scale: 0.95, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          exit={{ scale: 0.95, opacity: 0 }}
+          onClick={(e) => e.stopPropagation()}
+          className="relative w-full max-w-4xl bg-[#F0E8D5] rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        >
+            {/* Header */}
+            <div className="flex items-center justify-between px-8 py-6 border-b border-[#212844]/10 bg-white/50">
+                <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-lg bg-[#212844] text-[#F0E8D5] flex items-center justify-center font-bold text-lg">
+                        {report.company.substring(0, 2).toUpperCase()}
+                    </div>
+                    <div>
+                        <h2 className="text-2xl font-bold text-[#212844]">{report.company}</h2>
+                        <div className="flex items-center gap-3 text-sm text-[#212844]/60 font-mono">
+                            <span>{report.date}</span>
+                            <span className="w-1 h-1 rounded-full bg-[#212844]/30" />
+                            <StatusBadge status={report.status} />
+                        </div>
+                    </div>
+                </div>
+                <button onClick={onClose} className="p-2 rounded-full hover:bg-[#212844]/5 text-[#212844] transition-colors">
+                    <X size={24} />
+                </button>
+            </div>
+
+            {/* Content - Bento Grid */}
+            <div className="p-8 overflow-y-auto custom-scrollbar">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Executive Summary */}
+                    <div className="md:col-span-2 bg-white p-6 rounded-2xl border border-[#212844]/5 shadow-sm">
+                        <h3 className="font-bold text-[#212844] mb-3 flex items-center gap-2">
+                            <FileText size={18} /> Executive Summary
+                        </h3>
+                        <p className="text-[#212844]/80 text-sm leading-relaxed">
+                            {report.company} has shown resilience in the latest quarter despite supply chain headwinds. 
+                            Key leadership changes are expected to drive a strategic pivot towards AI-driven logistics. 
+                            Financial health remains strong with a 15% YoY revenue growth.
+                        </p>
+                    </div>
+
+                    {/* Key Risks */}
+                    <div className="bg-white p-6 rounded-2xl border border-[#212844]/5 shadow-sm">
+                        <h3 className="font-bold text-[#212844] mb-3 flex items-center gap-2">
+                            <Shield size={18} className="text-red-500" /> Key Risks
+                        </h3>
+                        <ul className="space-y-3">
+                            {[
+                                "Supply chain volatility in APAC region",
+                                "Regulatory scrutiny on data privacy",
+                                "Executive turnover rate increasing"
+                            ].map((risk, i) => (
+                                <li key={i} className="flex items-start gap-2 text-sm text-[#212844]/70">
+                                    <span className="mt-1 w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
+                                    {risk}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+
+                    {/* Strategic Opportunities */}
+                    <div className="bg-white p-6 rounded-2xl border border-[#212844]/5 shadow-sm">
+                        <h3 className="font-bold text-[#212844] mb-3 flex items-center gap-2">
+                            <Zap size={18} className="text-green-500" /> Strategic Opportunities
+                        </h3>
+                        <ul className="space-y-3">
+                            {[
+                                "Expansion into emerging markets (LATAM)",
+                                "AI integration in customer support",
+                                "Strategic partnership with TechGiant Inc."
+                            ].map((opp, i) => (
+                                <li key={i} className="flex items-start gap-2 text-sm text-[#212844]/70">
+                                    <span className="mt-1 w-1.5 h-1.5 rounded-full bg-green-500 shrink-0" />
+                                    {opp}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+
+                    {/* Meeting Transcript Highlights */}
+                    <div className="md:col-span-2 bg-white p-6 rounded-2xl border border-[#212844]/5 shadow-sm">
+                        <h3 className="font-bold text-[#212844] mb-3 flex items-center gap-2">
+                            <MessageSquare size={18} /> Meeting Transcript Highlights
+                        </h3>
+                        <div className="space-y-3">
+                            <div className="p-3 rounded-lg bg-[#F0E8D5]/30 text-sm text-[#212844]/80 italic border-l-2 border-[#212844]">
+                                &quot;We are confident that the new product line will exceed expectations in Q4.&quot; - CEO
+                            </div>
+                             <div className="p-3 rounded-lg bg-[#F0E8D5]/30 text-sm text-[#212844]/80 italic border-l-2 border-[#212844]">
+                                &quot;Cost cutting measures are effectively in place.&quot; - CFO
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Bibliography */}
+                <div className="mt-8 pt-6 border-t border-[#212844]/10">
+                    <h4 className="text-xs font-bold text-[#212844]/50 uppercase mb-3">Sources Reviewed</h4>
+                    <div className="flex flex-wrap gap-2">
+                        {["10-K Report", "Annual Report 2023", "Web News", "Insider Trading Logs"].map((source) => (
+                            <span key={source} className="px-3 py-1 rounded-full bg-[#212844]/5 text-[#212844]/60 text-xs font-medium border border-[#212844]/5">
+                                {source}
+                            </span>
+                        ))}
+                    </div>
+                </div>
+            </div>
+
+            {/* Footer Actions */}
+            <div className="p-6 border-t border-[#212844]/10 bg-white/50 flex justify-end gap-4">
+                <button className="px-4 py-2 rounded-xl border border-[#212844]/20 text-[#212844] text-sm font-bold hover:bg-[#212844]/5 transition-colors flex items-center gap-2">
+                    <File size={16} /> Export to Word
+                </button>
+                <button className="px-4 py-2 rounded-xl bg-[#212844] text-[#F0E8D5] text-sm font-bold hover:bg-[#212844]/90 transition-colors flex items-center gap-2 shadow-lg">
+                    <FileText size={16} /> Export as PDF
+                </button>
+            </div>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
+  );
+};
 
 // --- DASHBOARD COMPONENTS ---
 
 const StatusBadge = ({ status }: { status: string }) => {
-  const styles: Record<string, string> = {
-    ready: "bg-green-100 text-green-700 border-green-200",
-    processing: "bg-yellow-100 text-yellow-700 border-yellow-200",
-    error: "bg-red-100 text-red-700 border-red-200",
-    synced: "bg-blue-100 text-blue-700 border-blue-200",
-  };
-  const labels: Record<string, string> = {
-    ready: "Ready",
-    processing: "Processing",
-    error: "Failed",
-    synced: "Synced",
-  };
-  return (
-    <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase border ${styles[status]}`}>
-      {labels[status]}
-    </span>
-  );
+const styles: Record<string, string> = {
+ready: "bg-green-100 text-green-700 border-green-200",
+processing: "bg-yellow-100 text-yellow-700 border-yellow-200",
+error: "bg-red-100 text-red-700 border-red-200",
+synced: "bg-blue-100 text-blue-700 border-blue-200",
+};
+const labels: Record<string, string> = {
+ready: "Ready",
+processing: "Processing",
+error: "Failed",
+synced: "Synced",
+};
+return (
+<span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase border ${styles[status]}`}>
+{labels[status]}
+</span>
+);
 };
 
 const DashboardSidebar = ({ currentView, setView }: { currentView: string, setView: (view: string) => void }) => {
-  const menu = [
-    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'reports', label: 'Reports', icon: FileText },
-    { id: 'settings', label: 'Settings', icon: Settings },
-  ];
+const menu = [
+{ id: 'overview', label: 'Overview', icon: LayoutDashboard },
+{ id: 'reports', label: 'Reports', icon: FileText },
+{ id: 'settings', label: 'Settings', icon: Settings },
+];
 
-  return (
-    <div className="w-64 border-r border-[#212844]/10 h-full bg-[#F0E8D5] flex flex-col p-6 fixed left-0 top-0 bottom-0 z-50">
-       <div className="font-extrabold text-xl tracking-tighter flex items-center gap-2 mb-12">
-           <div className="w-4 h-4 bg-[#212844]" />
-           filer.
-       </div>
-       <nav className="space-y-2">
-         {menu.map((item) => (
-           <button
-             key={item.id}
-             onClick={() => setView(item.id)}
-             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+return (
+
+<div className="w-64 border-r border-[#212844]/10 h-full bg-[#F0E8D5] flex flex-col p-6 fixed left-0 top-0 bottom-0 z-50">
+<div className="font-extrabold text-xl tracking-tighter flex items-center gap-2 mb-12">
+<div className="w-4 h-4 bg-[#212844]" />
+filer.
+</div>
+<nav className="space-y-2">
+{menu.map((item) => (
+<button
+key={item.id}
+onClick={() => setView(item.id)}
+className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
                currentView === item.id 
                  ? 'bg-[#212844] text-[#F0E8D5] shadow-lg' 
                  : 'text-[#212844]/60 hover:bg-[#212844]/5 hover:text-[#212844]'
-             }`}
-           >
-             <item.icon size={18} />
-             {item.label}
-           </button>
-         ))}
-       </nav>
-       <div className="mt-auto pt-6 border-t border-[#212844]/10">
-          <div className="flex items-center gap-3 px-4 py-2">
-             <div className="w-8 h-8 rounded-full bg-[#212844] text-[#F0E8D5] flex items-center justify-center font-bold text-xs">MK</div>
-             <div className="text-xs">
-                <div className="font-bold text-[#212844]">Mert K.</div>
-                <div className="text-[#212844]/50">Pro Plan</div>
-             </div>
-          </div>
-       </div>
-    </div>
-  );
+             }`} >
+<item.icon size={18} />
+{item.label}
+</button>
+))}
+</nav>
+<div className="mt-auto pt-6 border-t border-[#212844]/10">
+<div className="flex items-center gap-3 px-4 py-2">
+<div className="w-8 h-8 rounded-full bg-[#212844] text-[#F0E8D5] flex items-center justify-center font-bold text-xs">MK</div>
+<div className="text-xs">
+<div className="font-bold text-[#212844]">Mert K.</div>
+<div className="text-[#212844]/50">Pro Plan</div>
+</div>
+</div>
+</div>
+</div>
+);
 };
 
 const OverviewView = () => (
+
   <div className="space-y-8 animate-in fade-in duration-500">
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
        <button className="h-32 rounded-2xl bg-white border-2 border-[#212844]/5 hover:border-[#212844] transition-all p-6 flex items-start justify-between group shadow-sm hover:shadow-md">
@@ -180,7 +428,10 @@ const OverviewView = () => (
   </div>
 );
 
-const ReportsView = () => (
+const ReportsView = () => {
+  const [selectedReport, setSelectedReport] = useState<Report | null>(null);
+
+  return (
   <div className="space-y-6 animate-in fade-in duration-500">
     <div className="flex items-center justify-between">
        <div className="relative max-w-md w-full">
@@ -191,7 +442,7 @@ const ReportsView = () => (
     </div>
     <div className="bg-white rounded-3xl border border-[#212844]/10 overflow-hidden shadow-sm min-h-[500px]">
        {RECENT_REPORTS.map((report) => (
-         <div key={report.id} className="px-6 py-5 border-b border-[#212844]/5 hover:bg-[#F0E8D5]/20 cursor-pointer transition-colors flex items-center justify-between group">
+         <div key={report.id} onClick={() => setSelectedReport(report)} className="px-6 py-5 border-b border-[#212844]/5 hover:bg-[#F0E8D5]/20 cursor-pointer transition-colors flex items-center justify-between group">
             <div className="flex items-center gap-4">
                <div className="w-10 h-10 rounded-lg bg-[#F0E8D5] text-[#212844] flex items-center justify-center font-bold text-sm group-hover:bg-[#212844] group-hover:text-[#F0E8D5] transition-colors">
                   <FileText size={18} />
@@ -209,10 +460,17 @@ const ReportsView = () => (
          </div>
        ))}
     </div>
+    
+    {/* Modal */}
+    {selectedReport && (
+        <ReportDetailModal report={selectedReport} onClose={() => setSelectedReport(null)} />
+    )}
   </div>
-);
+  );
+};
 
 const SettingsView = () => (
+
   <div className="space-y-8 max-w-2xl animate-in fade-in duration-500">
      <div className="bg-white p-8 rounded-3xl border border-[#212844]/10 shadow-sm">
         <h3 className="font-bold text-lg text-[#212844] mb-6 flex items-center gap-2">
@@ -221,7 +479,7 @@ const SettingsView = () => (
         <div className="space-y-4">
            <div>
               <label className="block text-xs font-bold text-[#212844] uppercase mb-2">Email Address</label>
-              <input disabled readOnly value="mert@filer.ai" className="w-full h-10 px-3 rounded-lg border border-[#212844]/10 bg-[#F0E8D5]/10 text-sm text-[#212844]/60 cursor-not-allowed" />
+              <input disabled readOnly defaultValue="mert@filer.ai" className="w-full h-10 px-3 rounded-lg border border-[#212844]/10 bg-[#F0E8D5]/10 text-sm text-[#212844]/60 cursor-not-allowed" />
            </div>
            <div>
               <label className="block text-xs font-bold text-[#212844] uppercase mb-2">Company Name</label>
@@ -255,29 +513,36 @@ const SettingsView = () => (
 
 // --- MAIN PAGE COMPONENT ---
 export default function App() {
-  const [currentView, setCurrentView] = useState('landing'); 
+const [currentView, setCurrentView] = useState('landing');
+const router = useRouter();
 
-  // --- RENDER LANDING PAGE ---
-  if (currentView === 'landing') {
-    return (
-      <div className="min-h-screen font-sans text-[#212844] selection:bg-[#212844] selection:text-[#F0E8D5] overflow-x-hidden relative bg-[#F0E8D5]">
-        <MathGridBackground />
-        <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+// --- RENDER LANDING PAGE ---
+if (currentView === 'landing') {
+return (
+
+<div className="min-h-screen font-sans text-[#212844] selection:bg-[#212844] selection:text-[#F0E8D5] overflow-x-hidden relative bg-[#F0E8D5]">
+<MathGridBackground />
+<style>{`          @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap');
           body { font-family: 'Inter', sans-serif; }
           .font-tight { font-family: 'Inter Tight', sans-serif; }
           .font-mono { font-family: 'JetBrains Mono', monospace; }
-        `}</style>
+       `}</style>
 
         {/* Header */}
         <header className="fixed top-0 w-full z-50 px-6 py-6">
-           <div className="container mx-auto max-w-[1230px] flex justify-between items-center">
+           <div className="w-full px-6 md:px-12 flex justify-between items-center">
               <div className="font-extrabold text-xl tracking-tighter flex items-center gap-2">
                  <div className="w-4 h-4 bg-[#212844]" />
                  filer.
               </div>
+              
+              {/* Centered Navbar */}
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+                 <AnimatedNavbar activeTab={currentView} setActiveTab={setCurrentView} />
+              </div>
+
               <div className="flex gap-4">
-                  <button onClick={() => setCurrentView('overview')} className="text-xs font-bold text-[#212844] hover:underline">LOG IN</button>
+                  <button onClick={() => router.push('/auth')} className="text-xs font-bold text-[#212844] hover:underline">LOG IN</button>
                   <button onClick={() => setCurrentView('overview')} className="text-[10px] font-mono bg-[#212844] text-[#F0E8D5] px-4 py-2 rounded-lg hover:opacity-90 transition-opacity">
                     START FREE TRIAL
                   </button>
@@ -285,78 +550,112 @@ export default function App() {
            </div>
         </header>
 
-        {/* Main Content - Height increased to fit all sections without overlap */}
-        <main className="relative w-full mx-auto" style={{ height: '3800px', maxWidth: '1440px' }}>
-          
-          {/* HERO IMAGE - Specific Coordinates */}
-          <div className="absolute z-0 pointer-events-none" style={{ top: '0px', left: '0px', width: '1440px', height: '1024px' }}>
+        {/* Main Content */}
+        <main className="relative w-full" style={{ height: '3800px' }}>
+
+          {/* HERO IMAGE */}
+          <div className="absolute z-0 pointer-events-none top-0 left-0 w-full h-[1024px]">
              <Image src="/hero.png" alt="Hero Background" fill className="object-cover" priority />
           </div>
 
-          {/* HERO CONTENT - Pushed down further */}
+          {/* HERO CONTENT */}
           <section className="relative z-20 pt-64 w-full flex flex-col items-center">
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#212844] text-[#F0E8D5] text-[10px] font-mono uppercase tracking-wider shadow-xl">
-                  <Cpu size={12} /> Powered by IBM watsonx
-              </motion.div>
+              {/* Removed "Powered by IBM" and "INSTANT INTELLIGENCE" as requested */}
               
-              <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="text-6xl md:text-8xl font-extrabold tracking-tighter text-[#212844] mb-8 leading-[0.9] text-center font-tight">
-                  INSTANT<br/>INTELLIGENCE
-              </motion.h1>
-
-              <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 }} className="w-full max-w-xs relative z-30">
+              <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 }} className="w-full max-w-md relative z-30 flex justify-center">
+                  {/* Quick Start Button - ~15% larger than Start Free Trial (px-4 py-2 text-[10px]) -> px-5 py-2.5 text-xs */}
                   <button 
                     onClick={() => setCurrentView('overview')}
-                    className="w-full h-14 bg-[#212844] text-white rounded-2xl font-bold text-lg shadow-xl hover:scale-105 hover:shadow-2xl transition-all flex items-center justify-center gap-2"
+                    className="bg-[#212844] text-white px-6 py-3 rounded-xl font-bold text-sm hover:scale-105 transition-transform shadow-xl"
                   >
-                     QUICK START <ArrowRight size={20} />
+                    Quick Start
                   </button>
-                  <p className="text-center mt-4 text-xs font-mono text-[#212844]/60">No credit card required</p>
               </motion.div>
           </section>
 
-          {/* MIDDLE LAYER (Angel + Pills) - Positioned between Hero Image and Big Container */}
-          <div className="absolute z-40 w-full max-w-[1230px] left-1/2 -translate-x-1/2 flex flex-col md:flex-row items-center md:items-start justify-between px-4 md:px-10 pointer-events-none" style={{ top: '1050px' }}>
-              {/* ANGEL IMAGE - Specific Coordinates & Rotation */}
-              <div 
-                className="absolute pointer-events-auto hover:-translate-y-2 transition-transform duration-500"
-                style={{ 
-                  width: '388.54px', 
-                  height: '520.08px', 
-                  left: '32px', 
-                  top: '-95px', 
-                  transform: 'rotate(30deg)' 
+          {/* MIDDLE LAYER (Angel + Pills) */}
+          <div className="absolute z-40 w-full px-4 md:px-20 left-0 flex flex-col md:flex-row items-center justify-between pointer-events-none" style={{ top: '1050px' }}>
+              {/* ANGEL IMAGE */}
+              <div
+                className="relative pointer-events-auto hover:-translate-y-2 transition-transform duration-500"
+                style={{
+                  width: '388px',
+                  height: '520px',
+                  transform: 'rotate(15deg)'
                 }}
               >
                   <Image src="/angel.png" alt="Angel" fill className="object-contain" />
               </div>
 
-              <div className="flex flex-col gap-6 mt-8 md:mt-12 pointer-events-auto ml-auto">
-                  <div className="h-24 w-[300px] md:w-[400px] rounded-full bg-[#212844] border-2 border-[#212844] shadow-xl flex items-center justify-between px-8 text-[#F0E8D5]">
-                      <div className="w-1/2 h-4 bg-[#F0E8D5]/20 rounded-full" />
-                      <div className="w-8 h-8 rounded-full bg-[#F0E8D5]/20" />
+              {/* Angel Pills - Speed & Scale */}
+              <div className="flex flex-col gap-6 mt-8 md:mt-0 pointer-events-auto mx-auto md:mr-0 md:ml-auto">
+                  {/* Speed Pill - Top */}
+                  <div className="h-24 w-[300px] md:w-[400px] rounded-full bg-[#212844] border-2 border-[#212844] shadow-xl flex items-center justify-between px-8 text-[#F0E8D5] overflow-hidden relative">
+                      <div className="flex flex-col gap-1 z-10">
+                          <span className="text-xs font-mono text-[#F0E8D5]/60">SPEED</span>
+                          <span className="text-sm font-bold">Ready in 30 Seconds</span>
+                      </div>
+                      {/* Progress Bar */}
+                      <div className="absolute bottom-2 left-8 right-8 h-1 bg-[#F0E8D5]/10 rounded-full overflow-hidden">
+                          <div className="h-full bg-[#F0E8D5] rounded-full animate-[progress_2s_ease-in-out_infinite]" style={{ width: '0%' }} />
+                      </div>
+                      <div className="w-10 h-10 rounded-full bg-[#F0E8D5]/20 flex items-center justify-center z-10">
+                          <Zap size={20} className="text-[#F0E8D5]" />
+                      </div>
                   </div>
-                  <div className="h-24 w-[300px] md:w-[400px] rounded-full bg-[#212844] border-2 border-[#212844] shadow-xl flex items-center justify-between px-8 text-[#F0E8D5] ml-auto md:ml-12">
-                      <div className="w-2/3 h-4 bg-[#F0E8D5]/20 rounded-full" />
-                      <div className="w-8 h-8 rounded-full bg-[#F0E8D5]/20" />
+                  
+                  {/* Scale Pill - Bottom */}
+                  <div className="h-24 w-[300px] md:w-[400px] rounded-full bg-[#212844] border-2 border-[#212844] shadow-xl flex items-center justify-between px-8 text-[#F0E8D5] ml-auto md:ml-12 overflow-hidden relative">
+                      <div className="flex flex-col gap-1 z-10">
+                          <span className="text-xs font-mono text-[#F0E8D5]/60">SCALE</span>
+                          <span className="text-sm font-bold">Millions of Data Scanned</span>
+                      </div>
+                      {/* Data Flow Visual */}
+                      <div className="absolute inset-0 flex items-center justify-end pr-20 opacity-20">
+                          <div className="flex gap-1">
+                              {[15, 25, 18, 32, 22, 28, 20, 35].map((height, i) => (
+                                  <div 
+                                      key={i} 
+                                      className="w-1 bg-[#F0E8D5] rounded-full animate-[dataflow_1.5s_ease-in-out_infinite]"
+                                      style={{ 
+                                          height: `${height}px`,
+                                          animationDelay: `${i * 0.1}s`
+                                      }}
+                                  />
+                              ))}
+                          </div>
+                      </div>
+                      <div className="w-10 h-10 rounded-full bg-[#F0E8D5]/20 flex items-center justify-center z-10">
+                          <BarChart3 size={20} className="text-[#F0E8D5]" />
+                      </div>
                   </div>
               </div>
+              <style jsx global>{`
+                @keyframes progress {
+                  0%, 100% { width: 0%; }
+                  50% { width: 100%; }
+                }
+                @keyframes dataflow {
+                  0%, 100% { opacity: 0.3; transform: scaleY(0.5); }
+                  50% { opacity: 1; transform: scaleY(1); }
+                }
+              `}</style>
           </div>
 
-          {/* BIG CONTAINER - Pushed down to accommodate Middle Layer */}
-          <div 
-            className="absolute bg-[#212844] overflow-hidden z-20" 
-            style={{ 
-              width: 'min(1230px, calc(100% - 48px))', 
-              height: '1608px', 
-              top: '1600px', 
-              left: '50%', 
-              transform: 'translateX(-50%)', 
-              borderRadius: '100px', 
-              boxShadow: '0 60px 120px -30px rgba(33, 40, 68, 0.4)' 
+          {/* BIG CONTAINER - INTELLIGENCE HUB */}
+          <div
+            className="absolute bg-[#212844] overflow-hidden z-20 left-1/2 -translate-x-1/2"
+            style={{
+              width: '90%',
+              maxWidth: '1440px',
+              height: '1608px',
+              top: '1600px',
+              borderRadius: '100px',
+              boxShadow: '0 60px 120px -30px rgba(33, 40, 68, 0.4)'
             }}
           >
               {/* Tight Grid */}
-              <div 
+              <div
                 className="absolute inset-0 pointer-events-none opacity-[0.08]"
                 style={{
                   backgroundImage: `
@@ -368,52 +667,82 @@ export default function App() {
               />
               <div className="absolute left-1/2 -translate-x-1/2 h-full w-px bg-[#F0E8D5]/20" />
 
-              <div className="relative w-full h-full flex flex-col items-center pt-40 px-4 md:px-20">
-                  {/* Center Image */}
-                  <div className="relative w-72 h-72 mb-32 border border-[#F0E8D5]/20 rounded-full p-3 bg-[#212844]">
-                       <div className="relative w-full h-full rounded-full overflow-hidden opacity-80">
-                         <Image src="/center-think.png" alt="Center Process" fill className="object-cover" />
-                       </div>
+              {/* Container Header */}
+              <div className="relative z-10 pt-24 px-12 text-center">
+                  <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full border border-[#F0E8D5]/20 bg-[#F0E8D5]/5 mb-6">
+                      <Zap size={12} className="text-[#F0E8D5]" />
+                      <span className="text-[#F0E8D5] text-[10px] font-mono uppercase tracking-widest">The Neural Pipeline</span>
                   </div>
-                  {/* Yoda Image */}
-                  <div className="relative w-64 h-64 mt-auto mb-64 border border-[#F0E8D5]/20 rounded-2xl p-2 rotate-3 bg-[#212844]">
-                       <div className="relative w-full h-full rounded-xl overflow-hidden opacity-80">
-                         <Image src="/yoda.png" alt="Result Yoda" fill className="object-contain" />
-                       </div>
-                  </div>
-                  <div className="absolute bottom-12 text-[#F0E8D5]/20 font-mono text-xs">SYSTEM_ID: 884-291 // END OF STREAM</div>
+                  <h2 className="text-4xl md:text-6xl font-extrabold text-[#F0E8D5] mb-6 font-tight tracking-tight">
+                      Architecture of<br/>Autonomy.
+                  </h2>
+                  <p className="text-[#F0E8D5]/60 max-w-xl mx-auto font-mono text-xs md:text-sm">
+                      {`// Deploys a swarm of specialized AI agents to analyze, synthesize, and report on any corporate entity in seconds.`}
+                  </p>
               </div>
+
+              {/* THE 6 GRID SYSTEM - Alternating Layout */}
+              <div className="relative w-full max-w-5xl mx-auto mt-20 px-6 md:px-12 grid grid-cols-1 md:grid-cols-2 gap-x-24 gap-y-12">
+                  {AGENT_MODULES.map((module, index) => (
+                      <motion.div
+                        key={module.id}
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: module.id * 0.1 }}
+                        whileHover={{ y: -5 }}
+                        className={`group relative h-64 bg-[#F0E8D5]/[0.03] hover:bg-[#F0E8D5]/[0.06] border border-[#F0E8D5]/10 hover:border-[#F0E8D5]/30 rounded-3xl p-8 transition-all duration-300 flex flex-col justify-between backdrop-blur-sm overflow-hidden ${index % 2 === 0 ? 'md:mr-auto' : 'md:ml-auto'} w-full max-w-md`}
+                      >
+                          {/* Hover Gradient Effect */}
+                          <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-white/5 to-transparent rounded-full blur-2xl group-hover:bg-white/10 transition-all" />
+
+                          <div>
+                              <div className={`w-12 h-12 rounded-2xl bg-[#F0E8D5]/10 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 ${module.color}`}>
+                                  <module.icon size={24} className="text-[#F0E8D5]" />
+                              </div>
+                              <h3 className="text-xl font-bold text-[#F0E8D5] mb-3 font-tight">{module.title}</h3>
+                              <p className="text-[#F0E8D5]/50 text-sm leading-relaxed">{module.desc}</p>
+                          </div>
+
+                          <div className="flex items-center justify-between border-t border-[#F0E8D5]/10 pt-4">
+                              <span className="text-[10px] font-mono text-[#F0E8D5]/30">MOD_{module.id < 10 ? `0${module.id}` : module.id}</span>
+                              <ChevronRight size={14} className="text-[#F0E8D5]/30 group-hover:translate-x-1 transition-transform" />
+                          </div>
+                      </motion.div>
+                  ))}
+              </div>
+
+              {/* Center Processing Unit Visualization (Optional / Background) */}
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-[#F0E8D5]/[0.02] rounded-full blur-3xl pointer-events-none" />
+
+              {/* RESTORED IMAGES */}
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] pointer-events-none opacity-80 mix-blend-screen">
+                  <Image src="/center-think.png" alt="Center Think" fill className="object-contain" />
+              </div>
+              <div className="absolute bottom-0 right-0 w-[300px] h-[300px] pointer-events-none opacity-60 mix-blend-screen">
+                  <Image src="/yoda.png" alt="Yoda" fill className="object-contain" />
+              </div>
+
+              <div className="absolute bottom-12 left-1/2 -translate-x-1/2 text-[#F0E8D5]/20 font-mono text-xs">SYSTEM_ID: 884-291 // END OF STREAM</div>
           </div>
 
           {/* DECORATIVE ELEMENTS */}
-          <div className="absolute top-[150px] left-[5%] md:left-[10%] w-32 md:w-48 h-24 md:h-32 z-10 animate-pulse">
+          <div className="absolute top-[150px] left-[5%] w-32 h-24 z-10 animate-pulse">
             <div className="w-full h-full rounded-full bg-white/50 blur-xl" />
           </div>
-          <div className="absolute top-[220px] right-[5%] md:right-[10%] w-48 md:w-64 h-32 md:h-40 z-10 animate-pulse" style={{ animationDelay: '1.5s' }}>
+          <div className="absolute top-[220px] right-[5%] w-48 h-32 z-10 animate-pulse" style={{ animationDelay: '1.5s' }}>
             <div className="w-full h-full rounded-full bg-white/50 blur-xl" />
-          </div>
-          <div className="absolute top-[700px] left-[2%] md:left-[10%] w-20 md:w-28 h-28 md:h-36 z-30 -rotate-12 opacity-90 shadow-xl bg-white rounded-lg flex items-center justify-center">
-            <FileText className="text-red-500" size={32} />
-          </div>
-          <div className="absolute top-[750px] right-[2%] md:right-[15%] w-24 md:w-32 h-24 md:h-32 z-30 rotate-12 opacity-90 shadow-xl bg-white rounded-lg flex items-center justify-center">
-            <FileText className="text-blue-500" size={32} />
           </div>
 
-          {/* FOOTER IMAGE - Pushed to bottom, no overlap */}
-          <div 
-            className="absolute z-50 pointer-events-none" 
-            style={{ 
-              top: '3250px', 
-              left: '0px', 
-              width: '1440px', 
-              height: '313px' 
-            }}
+
+          {/* FOOTER IMAGE */}
+          <div
+            className="absolute z-50 pointer-events-none bottom-0 left-0 w-full h-[300px]"
           >
              <div className="relative w-full h-full">
                <Image src="/footer.png" alt="City Footer" fill className="object-cover object-top" />
              </div>
-             {/* Footer CTA Box - Positioned relative to the footer image area */}
-             <div className="absolute top-[-50px] right-[20%] pointer-events-auto bg-[#F0E8D5] px-8 py-6 rounded-3xl rounded-bl-none shadow-[8px_8px_0px_#212844] border-2 border-[#212844] max-w-[280px] md:max-w-xs">
+             <div className="absolute top-[90px] right-[15%] pointer-events-auto bg-[#F0E8D5] px-8 py-6 rounded-3xl rounded-bl-none shadow-[8px_8px_0px_#212844] border-2 border-[#212844] max-w-[280px]">
                   <p className="font-bold text-[#212844] text-lg leading-tight">Still not ready in your thinks?</p>
                   <button onClick={() => setCurrentView('overview')} className="mt-2 text-xs font-mono text-[#212844]/60 hover:text-[#212844] hover:underline">Start free trial &rarr;</button>
              </div>
@@ -422,43 +751,47 @@ export default function App() {
         </main>
       </div>
     );
-  }
 
-  // --- RENDER DASHBOARD ---
-  return (
-    <div className="min-h-screen font-sans text-[#212844] selection:bg-[#212844] selection:text-[#F0E8D5] bg-[#F0E8D5] flex">
-      <MathGridBackground opacity={0.1} />
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+}
+
+// --- RENDER DASHBOARD ---
+return (
+
+<div className="min-h-screen font-sans text-[#212844] selection:bg-[#212844] selection:text-[#F0E8D5] bg-[#F0E8D5] flex">
+<MathGridBackground opacity={0.1} />
+<style>{`        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap');
         body { font-family: 'Inter', sans-serif; }
         .font-tight { font-family: 'Inter Tight', sans-serif; }
         .font-mono { font-family: 'JetBrains Mono', monospace; }
-      `}</style>
-      <DashboardSidebar currentView={currentView} setView={setCurrentView} />
-      <div className="flex-1 ml-64 p-8 md:p-12 overflow-y-auto h-screen">
-         <div className="flex justify-between items-center mb-10">
-            <div>
-               <h1 className="text-3xl font-extrabold tracking-tight text-[#212844]">
-                  {currentView === 'overview' && 'Dashboard'}
-                  {currentView === 'reports' && 'Analysis Reports'}
-                  {currentView === 'settings' && 'System Settings'}
-               </h1>
-               <p className="text-[#212844]/50 font-mono text-xs mt-1">WORKSPACE_ID: 9482-A</p>
-            </div>
-            <div className="flex items-center gap-4">
-               <button className="w-10 h-10 rounded-full bg-white border border-[#212844]/10 flex items-center justify-center text-[#212844] hover:bg-[#212844] hover:text-white transition-colors relative">
-                  <Bell size={18} />
-                  <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
-               </button>
-               <button onClick={() => setCurrentView('landing')} className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#212844]/5 text-[#212844] text-xs font-bold hover:bg-[#212844] hover:text-white transition-colors">
-                  <LogOut size={14} /> EXIT DEMO
-               </button>
-            </div>
-         </div>
-         {currentView === 'overview' && <OverviewView />}
-         {currentView === 'reports' && <ReportsView />}
-         {currentView === 'settings' && <SettingsView />}
-      </div>
-    </div>
-  );
+     `}</style>
+<DashboardSidebar currentView={currentView} setView={setCurrentView} />
+<div className="flex-1 ml-64 p-8 md:p-12 overflow-y-auto h-screen">
+<div className="flex justify-between items-center mb-10">
+<div>
+<h1 className="text-3xl font-extrabold tracking-tight text-[#212844]">
+{currentView === 'overview' && 'Dashboard'}
+{currentView === 'reports' && 'Analysis Reports'}
+{currentView === 'settings' && 'System Settings'}
+</h1>
+<p className="text-[#212844]/50 font-mono text-xs mt-1">WORKSPACE_ID: 9482-A</p>
+</div>
+<div className="flex items-center gap-4">
+{/* Added AnimatedNavbar here as a demo/feature since user requested it applied */}
+{/* Removed AnimatedNavbar from here as it is moved to Header */}
+
+<button className="w-10 h-10 rounded-full bg-white border border-[#212844]/10 flex items-center justify-center text-[#212844] hover:bg-[#212844] hover:text-white transition-colors relative">
+<Bell size={18} />
+<span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+</button>
+<button onClick={() => setCurrentView('landing')} className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#212844]/5 text-[#212844] text-xs font-bold hover:bg-[#212844] hover:text-white transition-colors">
+<LogOut size={14} /> EXIT DEMO
+</button>
+</div>
+</div>
+{currentView === 'overview' && <OverviewView />}
+{currentView === 'reports' && <ReportsView />}
+{currentView === 'settings' && <SettingsView />}
+</div>
+</div>
+);
 }

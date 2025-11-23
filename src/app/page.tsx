@@ -285,15 +285,15 @@ export default function App() {
            </div>
         </header>
 
-        {/* Sayfa uzunluğu artırıldı (Footer boşluğu için) */}
-        <main className="relative w-full" style={{ height: '3600px' }}>
+        {/* Main Content */}
+        <main className="relative w-full mx-auto" style={{ height: '3200px', maxWidth: '1440px' }}>
           
-          {/* SECTION 1: HERO */}
-          {/* Hero Arka Planı için özel atmosferik container */}
-          <div className="absolute top-0 left-0 w-full h-[800px] z-0 overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-b from-blue-100/50 to-[#F0E8D5] opacity-50" />
+          {/* HERO IMAGE - Specific Coordinates */}
+          <div className="absolute z-0 pointer-events-none" style={{ top: '0px', left: '0px', width: '1440px', height: '1024px' }}>
+             <Image src="/hero.png" alt="Hero Background" fill className="object-cover" priority />
           </div>
 
+          {/* HERO CONTENT */}
           <section className="relative z-20 pt-32 w-full flex flex-col items-center">
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#212844] text-[#F0E8D5] text-[10px] font-mono uppercase tracking-wider shadow-xl">
                   <Cpu size={12} /> Powered by IBM watsonx
@@ -316,11 +316,21 @@ export default function App() {
 
           {/* MIDDLE LAYER (Angel + Pills) */}
           <div className="absolute z-40 w-full max-w-[1230px] left-1/2 -translate-x-1/2 flex flex-col md:flex-row items-center md:items-start justify-between px-4 md:px-10 pointer-events-none" style={{ top: '650px' }}>
-              {/* MELEK BÜYÜTÜLDÜ (%30+) */}
-              <div className="relative w-80 h-96 pointer-events-auto hover:-translate-y-2 transition-transform duration-500">
+              {/* ANGEL IMAGE - Specific Coordinates & Rotation */}
+              <div 
+                className="absolute pointer-events-auto hover:-translate-y-2 transition-transform duration-500"
+                style={{ 
+                  width: '388.54px', 
+                  height: '520.08px', 
+                  left: '32px', 
+                  top: '-95px', 
+                  transform: 'rotate(30deg)' 
+                }}
+              >
                   <Image src="/angel.png" alt="Angel" fill className="object-contain" />
               </div>
-              <div className="flex flex-col gap-6 mt-8 md:mt-12 pointer-events-auto">
+
+              <div className="flex flex-col gap-6 mt-8 md:mt-12 pointer-events-auto ml-auto">
                   <div className="h-24 w-[300px] md:w-[400px] rounded-full bg-[#212844] border-2 border-[#212844] shadow-xl flex items-center justify-between px-8 text-[#F0E8D5]">
                       <div className="w-1/2 h-4 bg-[#F0E8D5]/20 rounded-full" />
                       <div className="w-8 h-8 rounded-full bg-[#F0E8D5]/20" />
@@ -333,7 +343,6 @@ export default function App() {
           </div>
 
           {/* BIG CONTAINER */}
-          {/* Aşağı itildi ve içi SIKI GRID ile dolduruldu */}
           <div 
             className="absolute bg-[#212844] overflow-hidden z-20" 
             style={{ 
@@ -346,7 +355,7 @@ export default function App() {
               boxShadow: '0 60px 120px -30px rgba(33, 40, 68, 0.4)' 
             }}
           >
-              {/* SIKI GRID YAPISI (Tight Grid) */}
+              {/* Tight Grid */}
               <div 
                 className="absolute inset-0 pointer-events-none opacity-[0.08]"
                 style={{
@@ -354,19 +363,19 @@ export default function App() {
                     linear-gradient(rgba(240, 232, 213, 0.3) 1px, transparent 1px),
                     linear-gradient(90deg, rgba(240, 232, 213, 0.3) 1px, transparent 1px)
                   `,
-                  backgroundSize: '20px 20px' // Çok sıkı ızgara
+                  backgroundSize: '20px 20px'
                 }}
               />
               <div className="absolute left-1/2 -translate-x-1/2 h-full w-px bg-[#F0E8D5]/20" />
 
               <div className="relative w-full h-full flex flex-col items-center pt-40 px-4 md:px-20">
-                  {/* ORTA GÖRSEL BÜYÜTÜLDÜ */}
+                  {/* Center Image */}
                   <div className="relative w-72 h-72 mb-32 border border-[#F0E8D5]/20 rounded-full p-3 bg-[#212844]">
                        <div className="relative w-full h-full rounded-full overflow-hidden opacity-80">
                          <Image src="/center-think.png" alt="Center Process" fill className="object-cover" />
                        </div>
                   </div>
-                  {/* YODA BÜYÜTÜLDÜ */}
+                  {/* Yoda Image */}
                   <div className="relative w-64 h-64 mt-auto mb-64 border border-[#F0E8D5]/20 rounded-2xl p-2 rotate-3 bg-[#212844]">
                        <div className="relative w-full h-full rounded-xl overflow-hidden opacity-80">
                          <Image src="/yoda.png" alt="Result Yoda" fill className="object-contain" />
@@ -389,28 +398,27 @@ export default function App() {
           <div className="absolute top-[750px] right-[2%] md:right-[15%] w-24 md:w-32 h-24 md:h-32 z-30 rotate-12 opacity-90 shadow-xl bg-white rounded-lg flex items-center justify-center">
             <FileText className="text-blue-500" size={32} />
           </div>
-          
-          {/* ROAD PATH - Hero'nun altında */}
-          <div className="absolute z-10 pointer-events-none" style={{ top: '500px', left: '50%', transform: 'translateX(-50%)', width: '1400px', maxWidth: '100vw', height: '2400px', opacity: 0.9 }}>
-             <div className="relative w-full h-full opacity-30">
-               <Image src="/hero.png" alt="Road Path" fill className="object-cover" />
+
+          {/* FOOTER IMAGE - Specific Coordinates */}
+          <div 
+            className="absolute z-50 pointer-events-none" 
+            style={{ 
+              top: '2187px', 
+              left: '0px', 
+              width: '1440px', 
+              height: '313px' 
+            }}
+          >
+             <div className="relative w-full h-full">
+               <Image src="/footer.png" alt="City Footer" fill className="object-cover object-top" />
+             </div>
+             {/* Footer CTA Box - Positioned relative to the footer image area */}
+             <div className="absolute top-[-50px] right-[20%] pointer-events-auto bg-[#F0E8D5] px-8 py-6 rounded-3xl rounded-bl-none shadow-[8px_8px_0px_#212844] border-2 border-[#212844] max-w-[280px] md:max-w-xs">
+                  <p className="font-bold text-[#212844] text-lg leading-tight">Still not ready in your thinks?</p>
+                  <button onClick={() => setCurrentView('overview')} className="mt-2 text-xs font-mono text-[#212844]/60 hover:text-[#212844] hover:underline">Start free trial &rarr;</button>
              </div>
           </div>
 
-          {/* FOOTER */}
-          {/* Container bitişi ~2658px. Sayfa sonu 3600px. Footer en altta. */}
-          {/* Container ile Footer arasında ciddi bir boşluk oluştu. */}
-          <div className="absolute bottom-0 w-full h-[500px] z-50 flex justify-center items-end">
-               <div className="w-full max-w-[1440px] h-[550px] relative">
-                  <div className="relative w-full h-full">
-                    <Image src="/footer.png" alt="City Footer" fill className="object-cover object-top" />
-                  </div>
-                  <div className="absolute top-20 right-[10%] md:right-[20%] bg-[#F0E8D5] px-8 py-6 rounded-3xl rounded-bl-none shadow-[8px_8px_0px_#212844] border-2 border-[#212844] max-w-[280px] md:max-w-xs">
-                      <p className="font-bold text-[#212844] text-lg leading-tight">Still not ready in your thinks?</p>
-                      <button onClick={() => setCurrentView('overview')} className="mt-2 text-xs font-mono text-[#212844]/60 hover:text-[#212844] hover:underline">Start free trial &rarr;</button>
-                  </div>
-               </div>
-          </div>
         </main>
       </div>
     );

@@ -578,6 +578,8 @@ const SettingsView = () => (
 // --- MAIN PAGE COMPONENT ---
 export default function App() {
 const [currentView, setCurrentView] = useState('landing');
+const [showNoteModal, setShowNoteModal] = useState(false);
+const [noteContent, setNoteContent] = useState('# ✨ My Notes\n\nStart writing your thoughts here...\n\n## Features\n- **Bold text**\n- *Italic text*\n- `Code snippets`\n\n> Beautiful quotes\n\n');
 const router = useRouter();
 
 // --- RENDER LANDING PAGE ---
@@ -667,20 +669,26 @@ return (
               </div>
 
               {/* Floating Note Container - Between Angel and Pills */}
-              <div className="relative pointer-events-auto mx-8">
+              <div className="relative pointer-events-auto flex items-center justify-center mx-6">
                   <motion.div
                     initial={{ y: 0 }}
-                    animate={{ y: [-5, 5, -5] }}
+                    animate={{ y: [-8, 8, -8] }}
                     transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-                    className="w-[180px] h-[140px] bg-[#212844] rounded-2xl shadow-[0_8px_32px_rgba(33,40,68,0.3)] relative overflow-hidden"
+                    onClick={() => setShowNoteModal(true)}
+                    className="w-[360px] h-[280px] bg-[#212844] rounded-3xl shadow-[0_12px_48px_rgba(33,40,68,0.4)] relative overflow-hidden cursor-pointer hover:scale-105 transition-transform"
                   >
                     {/* Subtle gradient overlay */}
                     <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent" />
                     
                     {/* Decorative elements */}
-                    <div className="absolute top-3 left-3 w-12 h-1 bg-[#F0E8D5]/30 rounded-full" />
-                    <div className="absolute top-6 left-3 w-8 h-1 bg-[#F0E8D5]/20 rounded-full" />
-                    <div className="absolute bottom-3 right-3 w-2 h-2 rounded-full bg-[#F0E8D5]/40" />
+                    <div className="absolute top-6 left-6 w-24 h-2 bg-[#F0E8D5]/30 rounded-full" />
+                    <div className="absolute top-12 left-6 w-16 h-2 bg-[#F0E8D5]/20 rounded-full" />
+                    <div className="absolute bottom-6 right-6 w-4 h-4 rounded-full bg-[#F0E8D5]/40" />
+                    
+                    {/* Note icon */}
+                    <div className="absolute bottom-6 left-6 text-[#F0E8D5]/50">
+                      <FileText size={32} />
+                    </div>
                   </motion.div>
               </div>
 
@@ -840,6 +848,108 @@ return (
           </div>
 
         </main>
+
+        {/* Markdown Note Modal */}
+        <AnimatePresence>
+          {showNoteModal && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#212844]/60 backdrop-blur-md"
+              onClick={() => setShowNoteModal(false)}
+            >
+              <motion.div
+                initial={{ scale: 0.9, y: 20 }}
+                animate={{ scale: 1, y: 0 }}
+                exit={{ scale: 0.9, y: 20 }}
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-6xl h-[80vh] bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col"
+              >
+                {/* Modal Header */}
+                <div className="flex items-center justify-between px-8 py-6 border-b border-[#212844]/10 bg-[#F0E8D5]/30">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#212844] flex items-center justify-center">
+                      <FileText size={20} className="text-[#F0E8D5]" />
+                    </div>
+                    <div>
+                      <h2 className="text-xl font-bold text-[#212844]">Quick Notes</h2>
+                      <p className="text-xs text-[#212844]/50">Markdown Editor</p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setShowNoteModal(false)}
+                    className="w-10 h-10 rounded-xl hover:bg-[#212844]/10 transition-colors flex items-center justify-center text-[#212844]"
+                  >
+                    <X size={20} />
+                  </button>
+                </div>
+
+                {/* Split View: Editor + Preview */}
+                <div className="flex-1 flex overflow-hidden">
+                  {/* Left: Editor */}
+                  <div className="w-1/2 border-r border-[#212844]/10 flex flex-col bg-[#F0E8D5]/10">
+                    <div className="px-6 py-3 border-b border-[#212844]/10 bg-white/50">
+                      <h3 className="text-sm font-bold text-[#212844]/70 uppercase tracking-wider">Editor</h3>
+                    </div>
+                    <textarea
+                      value={noteContent}
+                      onChange={(e) => setNoteContent(e.target.value)}
+                      className="flex-1 p-6 font-mono text-sm text-[#212844] bg-transparent resize-none outline-none leading-relaxed"
+                      placeholder="Start writing in Markdown..."
+                    />
+                  </div>
+
+                  {/* Right: Preview */}
+                  <div className="w-1/2 flex flex-col bg-white">
+                    <div className="px-6 py-3 border-b border-[#212844]/10 bg-[#F0E8D5]/10">
+                      <h3 className="text-sm font-bold text-[#212844]/70 uppercase tracking-wider">Preview</h3>
+                    </div>
+                    <div className="flex-1 p-6 overflow-y-auto">
+                      <div 
+                        className="text-[#212844] leading-relaxed"
+                        dangerouslySetInnerHTML={{
+                          __html: noteContent
+                            .replace(/^# (.*$)/gim, '<h1 class="text-3xl font-bold mb-4 text-[#212844]">$1</h1>')
+                            .replace(/^## (.*$)/gim, '<h2 class="text-2xl font-bold mb-3 mt-6 text-[#212844]">$1</h2>')
+                            .replace(/^### (.*$)/gim, '<h3 class="text-xl font-bold mb-2 mt-4 text-[#212844]">$1</h3>')
+                            .replace(/\*\*(.*?)\*\*/gim, '<strong class="font-bold">$1</strong>')
+                            .replace(/\*(.*?)\*/gim, '<em class="italic">$1</em>')
+                            .replace(/`(.*?)`/gim, '<code class="px-2 py-1 bg-[#212844]/5 rounded text-sm font-mono text-[#212844]">$1</code>')
+                            .replace(/^> (.*$)/gim, '<blockquote class="border-l-4 border-[#212844] pl-4 italic text-[#212844]/70 my-4">$1</blockquote>')
+                            .replace(/^- (.*$)/gim, '<li class="ml-4 list-disc">$1</li>')
+                            .replace(/\n/gim, '<br />')
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Modal Footer */}
+                <div className="px-8 py-4 border-t border-[#212844]/10 bg-[#F0E8D5]/10 flex justify-between items-center">
+                  <div className="text-xs text-[#212844]/50 font-mono">
+                    {noteContent.length} characters • {noteContent.split('\n').length} lines
+                  </div>
+                  <div className="flex gap-3">
+                    <button
+                      onClick={() => setNoteContent('# ✨ My Notes\n\nStart writing your thoughts here...\n\n')}
+                      className="px-4 py-2 rounded-xl border border-[#212844]/20 text-[#212844] text-sm font-bold hover:bg-[#212844]/5 transition-colors"
+                    >
+                      Clear
+                    </button>
+                    <button
+                      onClick={() => setShowNoteModal(false)}
+                      className="px-6 py-2 rounded-xl bg-[#212844] text-[#F0E8D5] text-sm font-bold hover:bg-[#212844]/90 transition-colors shadow-lg"
+                    >
+                      Save & Close
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
       </div>
     );
 

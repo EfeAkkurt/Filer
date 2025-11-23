@@ -553,11 +553,9 @@ return (
                  <AnimatedNavbar activeTab={currentView} setActiveTab={setCurrentView} />
               </div>
 
+
               <div className="flex gap-4">
                   <button onClick={() => router.push('/auth')} className="text-xs font-bold text-[#212844] hover:underline">LOG IN</button>
-                  <button onClick={() => setCurrentView('overview')} className="text-[10px] font-mono bg-[#212844] text-[#F0E8D5] px-4 py-2 rounded-lg hover:opacity-90 transition-opacity">
-                    START FREE TRIAL
-                  </button>
               </div>
            </div>
         </header>
@@ -811,10 +809,10 @@ return (
 </button>
 </div>
 </div>
-{currentView === 'overview' && <OverviewView />}
-{currentView === 'reports' && <ReportsView />}
-{currentView === 'settings' && <SettingsView />}
-</div>
-</div>
-);
+        {currentView === 'overview' && <OverviewView />}
+        {currentView === 'reports' && <ReportsView />}
+        {currentView === 'settings' && <SettingsView />}
+      </div>
+    </div>
+  );
 }

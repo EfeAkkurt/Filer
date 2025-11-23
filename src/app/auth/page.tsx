@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import Image from 'next/image';
 import {
 ArrowRight, Mail, Lock, User, Github, Twitter,
 Linkedin, Eye, EyeOff, ArrowLeft
@@ -190,9 +191,8 @@ return (
 
                   {/* LEFT PANEL CONTENT (Visible when Overlay is on LEFT / Register Mode) */}
                   <div className="w-1/2 h-full flex flex-col items-center justify-center p-12 text-center">
-                      <div className="w-32 h-32 bg-[#F0E8D5]/10 rounded-full mb-6 flex items-center justify-center backdrop-blur-sm border border-[#F0E8D5]/20">
-                          {/* Placeholder for "Welcome Back" Illustration */}
-                          <span className="font-mono text-4xl">👋</span>
+                      <div className="w-32 h-32 bg-[#F0E8D5]/10 rounded-full mb-6 flex items-center justify-center backdrop-blur-sm border border-[#F0E8D5]/20 relative overflow-hidden">
+                          <Image src="/login.png" alt="Login" fill className="object-cover" />
                       </div>
                       <h2 className="text-3xl font-bold mb-4 font-tight">Welcome Back!</h2>
                       <p className="text-[#F0E8D5]/70 mb-8 font-light max-w-xs">
@@ -208,9 +208,8 @@ return (
 
                   {/* RIGHT PANEL CONTENT (Visible when Overlay is on RIGHT / Login Mode) */}
                   <div className="w-1/2 h-full flex flex-col items-center justify-center p-12 text-center">
-                      <div className="w-32 h-32 bg-[#F0E8D5]/10 rounded-full mb-6 flex items-center justify-center backdrop-blur-sm border border-[#F0E8D5]/20">
-                          {/* Placeholder for "Hello Friend" Illustration */}
-                          <span className="font-mono text-4xl">🚀</span>
+                      <div className="w-32 h-32 bg-[#F0E8D5]/10 rounded-full mb-6 flex items-center justify-center backdrop-blur-sm border border-[#F0E8D5]/20 relative overflow-hidden">
+                          <Image src="/register.png" alt="Register" fill className="object-cover" />
                       </div>
                       <h2 className="text-3xl font-bold mb-4 font-tight">Hello, Friend!</h2>
                       <p className="text-[#F0E8D5]/70 mb-8 font-light max-w-xs">

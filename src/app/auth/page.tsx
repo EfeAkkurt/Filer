@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import {
 ArrowRight, Mail, Lock, User, Github, Twitter,
 Linkedin, Eye, EyeOff, ArrowLeft
@@ -63,6 +64,12 @@ className="pr-4 text-[#212844]/40 hover:text-[#212844] transition-colors" >
 
 export default function AuthPage() {
 const [isSignUp, setIsSignUp] = useState(false);
+const router = useRouter();
+
+const handleLogin = (e: React.FormEvent) => {
+  e.preventDefault();
+  router.push('/');
+};
 
 return (
 <div className="min-h-screen w-full flex items-center justify-center relative overflow-hidden font-sans selection:bg-[#212844] selection:text-[#F0E8D5]">
@@ -105,7 +112,7 @@ return (
                    <div className="h-px bg-[#212844]/10 flex-1" />
                  </div>
 
-                 <form className="w-full" onSubmit={(e) => e.preventDefault()}>
+                 <form className="w-full" onSubmit={handleLogin}>
                    <InputField type="email" placeholder="Email Address" icon={Mail} />
                    <InputField type="password" placeholder="Password" icon={Lock} />
 
@@ -117,7 +124,7 @@ return (
                      <a href="#" className="text-[#212844] font-bold hover:underline">Forgot?</a>
                    </div>
 
-                   <button className="w-full h-12 bg-[#212844] text-[#F0E8D5] rounded-xl font-bold shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                   <button type="submit" className="w-full h-12 bg-[#212844] text-[#F0E8D5] rounded-xl font-bold shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2">
                      SIGN IN <ArrowRight size={18} />
                    </button>
                  </form>
@@ -151,12 +158,12 @@ return (
                    <div className="h-px bg-[#212844]/10 flex-1" />
                  </div>
 
-                 <form className="w-full" onSubmit={(e) => e.preventDefault()}>
+                 <form className="w-full" onSubmit={handleLogin}>
                    <InputField type="text" placeholder="Full Name" icon={User} />
                    <InputField type="email" placeholder="Email Address" icon={Mail} />
                    <InputField type="password" placeholder="Password" icon={Lock} />
 
-                   <button className="w-full h-12 bg-[#212844] text-[#F0E8D5] rounded-xl font-bold shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 mt-2">
+                   <button type="submit" className="w-full h-12 bg-[#212844] text-[#F0E8D5] rounded-xl font-bold shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 mt-2">
                      REGISTER <ArrowRight size={18} />
                    </button>
                  </form>

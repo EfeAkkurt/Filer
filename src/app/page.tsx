@@ -195,66 +195,108 @@ const ReportDetailModal = ({ report, onClose }: { report: Report, onClose: () =>
             <div className="p-8 overflow-y-auto custom-scrollbar">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Executive Summary */}
-                    <div className="md:col-span-2 bg-white p-6 rounded-2xl border border-[#212844]/5 shadow-sm">
+                    <div className="md:col-span-2 bg-white p-6 rounded-2xl border border-[#212844]/5 shadow-sm backdrop-blur-sm">
                         <h3 className="font-bold text-[#212844] mb-3 flex items-center gap-2">
                             <FileText size={18} /> Executive Summary
                         </h3>
                         <p className="text-[#212844]/80 text-sm leading-relaxed">
-                            {report.company} has shown resilience in the latest quarter despite supply chain headwinds. 
-                            Key leadership changes are expected to drive a strategic pivot towards AI-driven logistics. 
-                            Financial health remains strong with a 15% YoY revenue growth.
+                            {report.company} has undergone significant leadership restructuring with a new CEO appointed in Q3 2024. 
+                            The company faces supply chain vulnerabilities in the APAC region but maintains strong financial fundamentals 
+                            with 15% YoY revenue growth. Strategic investments in AI-driven logistics position them well for market expansion, 
+                            particularly in emerging LATAM markets. Board confidence remains high despite regulatory scrutiny on data privacy practices.
                         </p>
                     </div>
 
-                    {/* Key Risks */}
-                    <div className="bg-white p-6 rounded-2xl border border-[#212844]/5 shadow-sm">
-                        <h3 className="font-bold text-[#212844] mb-3 flex items-center gap-2">
-                            <Shield size={18} className="text-red-500" /> Key Risks
+                    {/* Key Risks - Red Theme */}
+                    <div className="bg-gradient-to-br from-red-50 to-white p-6 rounded-2xl border border-red-200/50 shadow-sm">
+                        <h3 className="font-bold text-red-900 mb-3 flex items-center gap-2">
+                            <Shield size={18} className="text-red-600" /> Key Risks
                         </h3>
                         <ul className="space-y-3">
                             {[
-                                "Supply chain volatility in APAC region",
-                                "Regulatory scrutiny on data privacy",
-                                "Executive turnover rate increasing"
+                                "Supply chain volatility in APAC region (28% exposure)",
+                                "Regulatory scrutiny on data privacy (GDPR compliance gap)",
+                                "Executive turnover rate at 35% annually",
+                                "Dependency on single manufacturing partner in Taiwan"
                             ].map((risk, i) => (
-                                <li key={i} className="flex items-start gap-2 text-sm text-[#212844]/70">
-                                    <span className="mt-1 w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
+                                <li key={i} className="flex items-start gap-2 text-sm text-red-900/80">
+                                    <span className="mt-1 w-1.5 h-1.5 rounded-full bg-red-600 shrink-0" />
                                     {risk}
                                 </li>
                             ))}
                         </ul>
                     </div>
 
-                    {/* Strategic Opportunities */}
-                    <div className="bg-white p-6 rounded-2xl border border-[#212844]/5 shadow-sm">
-                        <h3 className="font-bold text-[#212844] mb-3 flex items-center gap-2">
-                            <Zap size={18} className="text-green-500" /> Strategic Opportunities
+                    {/* Strategic Opportunities - Green Theme */}
+                    <div className="bg-gradient-to-br from-green-50 to-white p-6 rounded-2xl border border-green-200/50 shadow-sm">
+                        <h3 className="font-bold text-green-900 mb-3 flex items-center gap-2">
+                            <Zap size={18} className="text-green-600" /> Strategic Opportunities
                         </h3>
                         <ul className="space-y-3">
                             {[
-                                "Expansion into emerging markets (LATAM)",
-                                "AI integration in customer support",
-                                "Strategic partnership with TechGiant Inc."
+                                "Expansion into LATAM markets (projected $50M ARR)",
+                                "AI integration in customer support (30% cost reduction)",
+                                "Strategic partnership with TechGiant Inc. ($100M deal)",
+                                "New product line launch Q4 2024 (15% margin improvement)"
                             ].map((opp, i) => (
-                                <li key={i} className="flex items-start gap-2 text-sm text-[#212844]/70">
-                                    <span className="mt-1 w-1.5 h-1.5 rounded-full bg-green-500 shrink-0" />
+                                <li key={i} className="flex items-start gap-2 text-sm text-green-900/80">
+                                    <span className="mt-1 w-1.5 h-1.5 rounded-full bg-green-600 shrink-0" />
                                     {opp}
                                 </li>
                             ))}
                         </ul>
                     </div>
 
+                    {/* Meeting Cheat Sheet - Yellow/Amber Theme */}
+                    <div className="md:col-span-2 bg-gradient-to-br from-amber-50 to-white p-6 rounded-2xl border border-amber-200/50 shadow-sm">
+                        <h3 className="font-bold text-amber-900 mb-4 flex items-center gap-2">
+                            <MessageSquare size={18} className="text-amber-600" /> Meeting Cheat Sheet
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 className="text-xs font-bold text-amber-900/70 uppercase mb-2">💡 Questions to Ask</h4>
+                                <ul className="space-y-2">
+                                    {[
+                                        "What's the timeline for the new CEO's strategic review?",
+                                        "How are you mitigating APAC supply chain risks?",
+                                        "Can you share AI integration ROI projections?"
+                                    ].map((q, i) => (
+                                        <li key={i} className="text-sm text-amber-900/80 pl-3 border-l-2 border-amber-400">
+                                            {q}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 className="text-xs font-bold text-amber-900/70 uppercase mb-2">⚠️ Watch Out For</h4>
+                                <ul className="space-y-2">
+                                    {[
+                                        "Vague answers about executive retention plans",
+                                        "Data privacy compliance roadmap details",
+                                        "Partnership terms with TechGiant Inc."
+                                    ].map((w, i) => (
+                                        <li key={i} className="text-sm text-amber-900/80 pl-3 border-l-2 border-amber-400">
+                                            {w}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
                     {/* Meeting Transcript Highlights */}
-                    <div className="md:col-span-2 bg-white p-6 rounded-2xl border border-[#212844]/5 shadow-sm">
+                    <div className="md:col-span-2 bg-white p-6 rounded-2xl border border-[#212844]/5 shadow-sm backdrop-blur-sm">
                         <h3 className="font-bold text-[#212844] mb-3 flex items-center gap-2">
-                            <MessageSquare size={18} /> Meeting Transcript Highlights
+                            <FileText size={18} /> Key Quotes from Earnings Call
                         </h3>
                         <div className="space-y-3">
-                            <div className="p-3 rounded-lg bg-[#F0E8D5]/30 text-sm text-[#212844]/80 italic border-l-2 border-[#212844]">
-                                &quot;We are confident that the new product line will exceed expectations in Q4.&quot; - CEO
+                            <div className="p-4 rounded-lg bg-[#F0E8D5]/30 text-sm text-[#212844]/80 italic border-l-4 border-[#212844]">
+                                &quot;We are confident that the new product line will exceed expectations in Q4, driving 15% margin improvement.&quot; 
+                                <span className="block mt-1 text-xs font-bold not-italic text-[#212844]/60">— CEO, Q3 2024 Earnings Call</span>
                             </div>
-                             <div className="p-3 rounded-lg bg-[#F0E8D5]/30 text-sm text-[#212844]/80 italic border-l-2 border-[#212844]">
-                                &quot;Cost cutting measures are effectively in place.&quot; - CFO
+                             <div className="p-4 rounded-lg bg-[#F0E8D5]/30 text-sm text-[#212844]/80 italic border-l-4 border-[#212844]">
+                                &quot;Cost cutting measures are effectively in place, with operational efficiency up 12% YoY.&quot;
+                                <span className="block mt-1 text-xs font-bold not-italic text-[#212844]/60">— CFO, Investor Update</span>
                             </div>
                         </div>
                     </div>
@@ -262,10 +304,12 @@ const ReportDetailModal = ({ report, onClose }: { report: Report, onClose: () =>
 
                 {/* Bibliography */}
                 <div className="mt-8 pt-6 border-t border-[#212844]/10">
-                    <h4 className="text-xs font-bold text-[#212844]/50 uppercase mb-3">Sources Reviewed</h4>
+                    <h4 className="text-xs font-bold text-[#212844]/50 uppercase mb-3 flex items-center gap-2">
+                        <Globe size={14} /> Sources Reviewed (AI-Aggregated)
+                    </h4>
                     <div className="flex flex-wrap gap-2">
-                        {["10-K Report", "Annual Report 2023", "Web News", "Insider Trading Logs"].map((source) => (
-                            <span key={source} className="px-3 py-1 rounded-full bg-[#212844]/5 text-[#212844]/60 text-xs font-medium border border-[#212844]/5">
+                        {["10-K Report (SEC)", "Annual Report 2023", "Live News (Bloomberg)", "Insider Trading Logs", "Earnings Call Transcript", "Glassdoor Reviews"].map((source) => (
+                            <span key={source} className="px-3 py-1 rounded-full bg-[#212844]/5 text-[#212844]/60 text-xs font-medium border border-[#212844]/5 hover:bg-[#212844]/10 transition-colors cursor-pointer">
                                 {source}
                             </span>
                         ))}
@@ -273,14 +317,22 @@ const ReportDetailModal = ({ report, onClose }: { report: Report, onClose: () =>
                 </div>
             </div>
 
-            {/* Footer Actions */}
-            <div className="p-6 border-t border-[#212844]/10 bg-white/50 flex justify-end gap-4">
-                <button className="px-4 py-2 rounded-xl border border-[#212844]/20 text-[#212844] text-sm font-bold hover:bg-[#212844]/5 transition-colors flex items-center gap-2">
-                    <File size={16} /> Export to Word
+            {/* Footer Actions - Sticky */}
+            <div className="p-6 border-t border-[#212844]/10 bg-white/80 backdrop-blur-md flex justify-between items-center">
+                <button className="text-xs text-[#212844]/50 hover:text-[#212844] transition-colors flex items-center gap-1">
+                    <File size={14} /> Copy Link
                 </button>
-                <button className="px-4 py-2 rounded-xl bg-[#212844] text-[#F0E8D5] text-sm font-bold hover:bg-[#212844]/90 transition-colors flex items-center gap-2 shadow-lg">
-                    <FileText size={16} /> Export as PDF
-                </button>
+                <div className="flex gap-3">
+                    <button 
+                        onClick={() => window.print()}
+                        className="px-5 py-2.5 rounded-xl border-2 border-[#212844]/20 text-[#212844] text-sm font-bold hover:bg-[#212844]/5 transition-all flex items-center gap-2 hover:scale-105 active:scale-95"
+                    >
+                        <FileText size={16} /> Print PDF
+                    </button>
+                    <button className="px-5 py-2.5 rounded-xl bg-[#212844] text-[#F0E8D5] text-sm font-bold hover:bg-[#212844]/90 transition-all flex items-center gap-2 shadow-lg hover:shadow-xl hover:scale-105 active:scale-95">
+                        <Globe size={16} /> Share Report
+                    </button>
+                </div>
             </div>
         </motion.div>
       </motion.div>
@@ -544,8 +596,8 @@ return (
         <header className="fixed top-0 w-full z-50 px-6 py-6">
            <div className="w-full px-6 md:px-12 flex justify-between items-center">
               <div className="font-extrabold text-xl tracking-tighter flex items-center gap-2">
-                 <div className="w-4 h-4 bg-[#212844]" />
-                 filer.
+                  <Image src="/logo.png" alt="Filer Logo" width={32} height={32} className="object-contain" />
+                  filer.
               </div>
               
               {/* Centered Navbar */}
@@ -612,6 +664,24 @@ return (
                 }}
               >
                   <Image src="/angel.png" alt="Angel" fill className="object-contain" />
+              </div>
+
+              {/* Floating Note Container - Between Angel and Pills */}
+              <div className="relative pointer-events-auto mx-8">
+                  <motion.div
+                    initial={{ y: 0 }}
+                    animate={{ y: [-5, 5, -5] }}
+                    transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                    className="w-[180px] h-[140px] bg-[#212844] rounded-2xl shadow-[0_8px_32px_rgba(33,40,68,0.3)] relative overflow-hidden"
+                  >
+                    {/* Subtle gradient overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent" />
+                    
+                    {/* Decorative elements */}
+                    <div className="absolute top-3 left-3 w-12 h-1 bg-[#F0E8D5]/30 rounded-full" />
+                    <div className="absolute top-6 left-3 w-8 h-1 bg-[#F0E8D5]/20 rounded-full" />
+                    <div className="absolute bottom-3 right-3 w-2 h-2 rounded-full bg-[#F0E8D5]/40" />
+                  </motion.div>
               </div>
 
               {/* Angel Pills - Speed & Scale */}
